@@ -112,17 +112,40 @@ body{
 body::before{
   content:'';
   position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(1200px 600px at 15% -10%, rgba(255,210,63,.13), transparent 60%),
-    radial-gradient(1100px 650px at 100% 0%, rgba(168,85,247,.19), transparent 55%),
-    radial-gradient(900px 500px at 30% 100%, rgba(109,40,217,.14), transparent 60%),
-    radial-gradient(800px 500px at 90% 85%, rgba(255,79,163,.08), transparent 55%),
-    radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0) 0 0/28px 28px;
+  background:radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0) 0 0/28px 28px;
   transition:background .4s ease;
 }
+
+/* Fixed full-viewport canvas: soft, colorful blobs that drift on their own
+   and gently parallax toward the cursor. Sits below all content. */
+.bg-fx{
+  position:fixed; inset:0; width:100vw; height:100vh; z-index:-3;
+  pointer-events:none; display:block;
+}
+/* A soft spotlight that tracks the cursor, layered above the blobs but below
+   content. Screen blend keeps it additive without washing out text. */
+.cursor-glow{
+  position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:radial-gradient(480px circle at var(--mx,50%) var(--my,-20%), rgba(255,255,255,.09), transparent 68%);
+  mix-blend-mode:screen;
+  opacity:0; transition:opacity .4s ease;
+}
+.cursor-glow.active{ opacity:1; }
+[data-theme="light"] .cursor-glow{
+  background:radial-gradient(480px circle at var(--mx,50%) var(--my,-20%), rgba(109,40,217,.10), transparent 68%);
+  mix-blend-mode:multiply;
+}
+@media (prefers-reduced-motion: reduce){
+  .cursor-glow{ transition:none; }
+}
+
 img{ -webkit-user-drag:none; user-select:none; }
 button{ font-family:inherit; }
 ::selection{ background:var(--banana); color:#221a00; }
+
+/* Elements that tilt toward the cursor on hover (JS adds the transform). */
+.tilt-card{ transition:transform .12s ease-out, box-shadow .25s ease; will-change:transform; }
+
 
 /* No text on the page can be highlighted/selected — keeps it feeling like an
    app rather than a document. Inputs are explicitly exempted so typing,
@@ -618,6 +641,35 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
 .odds-row .name{ display:flex; align-items:center; color:var(--text); font-weight:600; }
 .odds-row .swatch{ width:10px; height:10px; border-radius:3px; display:inline-block; margin-right:9px; flex:none; }
 .odds-row .pct{ color:var(--text-muted); font-variant-numeric:tabular-nums; font-weight:600; }
+
+/* ============================= STATS VIEW ============================= */
+.stats-summary-grid{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:14px;
+  margin-bottom:8px;
+}
+.stat-tile{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+  padding:20px 16px; text-align:center; box-shadow:var(--shadow-md);
+  transition:border-color .25s ease, box-shadow .25s ease;
+}
+.stat-tile:hover{ border-color:var(--border-strong); box-shadow:var(--shadow-lg); }
+.stat-tile .stat-value{
+  font-family:var(--font-display); font-size:27px; font-weight:800; line-height:1.1;
+  background:linear-gradient(120deg, var(--violet), var(--pink));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.stat-tile .stat-label{
+  font-size:11px; color:var(--text-muted); text-transform:uppercase;
+  letter-spacing:.6px; font-weight:700; margin-top:7px;
+}
+.stats-row-right{ display:flex; align-items:center; gap:10px; }
+.stats-frac{
+  color:var(--text-muted); font-variant-numeric:tabular-nums; font-weight:700;
+  font-size:12.5px; min-width:44px; text-align:right;
+}
+.mini-bar{ width:64px; height:6px; border-radius:999px; background:var(--surface-2); overflow:hidden; flex:none; }
+.mini-bar-fill{ height:100%; border-radius:999px; transition:width .6s cubic-bezier(.16,1,.3,1); }
+
 
 /* ============================= CARDS GRID (Inventory / Index) ============================= */
 .toolbar{ display:flex; flex-direction:column; gap:14px; margin-bottom:26px; }
@@ -1303,6 +1355,9 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
 </head>
 <body>
 
+<canvas class="bg-fx" id="bgFx" aria-hidden="true"></canvas>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
 <!-- Access gate: shown on every visit, blocks everything until the code is entered -->
 <div class="lock-screen" id="lockScreen">
   <div class="lock-card" id="lockCard">
@@ -1346,6 +1401,7 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
     <button class="tab-btn active" data-view="home">Home</button>
     <button class="tab-btn" data-view="inventory">Inventory<span class="badge" id="invBadge" style="display:none">0</span></button>
     <button class="tab-btn" data-view="index">Index</button>
+    <button class="tab-btn" data-view="stats">Stats</button>
     <button class="tab-btn" data-view="code">Code</button>
   </nav>
   <div class="header-actions">
@@ -1368,7 +1424,7 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
       </div>
     </div>
     <div class="home-stage">
-      <button class="pack-switcher-btn" id="packSwitcherBtn" type="button">
+      <button class="pack-switcher-btn tilt-card" id="packSwitcherBtn" type="button">
         <span class="pack-switcher-thumb" id="packSwitcherThumb">
           <img alt="" decoding="async">
           <div class="fallback"></div>
@@ -1456,6 +1512,22 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
     <div class="odds-card">
       <h3>Drop rates</h3>
       <div class="odds-grid" id="oddsListIndex"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="view-stats">
+    <div class="section-head">
+      <h1>Stats</h1>
+    </div>
+    <div class="stats-summary-grid" id="statsSummaryGrid"></div>
+    <div class="odds-card">
+      <h3>Collection by rarity</h3>
+      <div class="odds-grid" id="statsRarityGrid"></div>
+    </div>
+    <div class="odds-card">
+      <h3>Packs opened</h3>
+      <div class="odds-grid" id="statsPackGrid"></div>
     </div>
   </section>
 
@@ -1572,7 +1644,107 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
 (function(){
 "use strict";
 
-/* ======================= ACCESS GATE (2-step) ======================= */
+/* ======================= INTERACTIVE BACKGROUND ======================= */
+/* Soft colorful blobs drifting on their own, gently parallaxing toward the
+   cursor, plus a small spotlight glow that follows the pointer. Purely
+   decorative — never blocks clicks (pointer-events:none throughout). */
+(function initBackgroundFX(){
+  const canvas = document.getElementById("bgFx");
+  const cursorGlow = document.getElementById("cursorGlow");
+  if(!canvas || !cursorGlow) return;
+  const ctx = canvas.getContext("2d");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let w, h, dpr;
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.width  = Math.floor(innerWidth * dpr);
+    h = canvas.height = Math.floor(innerHeight * dpr);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const blobDefs = [
+    "rgba(168,85,247,.32)",  // violet
+    "rgba(255,79,163,.28)",  // pink
+    "rgba(255,210,63,.26)",  // banana
+    "rgba(58,203,255,.24)",  // sky
+    "rgba(126,217,87,.20)",  // slime
+  ];
+  const blobs = blobDefs.map(color=>({
+    baseX: Math.random(), baseY: Math.random(),
+    r: 240 + Math.random()*220,
+    depth: 0.5 + Math.random()*0.8,
+    speed: 0.35 + Math.random()*0.35,
+    phase: Math.random()*Math.PI*2,
+    color,
+  }));
+
+  let mouseX = 0.5, mouseY = 0.35, targetX = 0.5, targetY = 0.35;
+  let hasPointer = false;
+
+  window.addEventListener("pointermove", e=>{
+    targetX = e.clientX / innerWidth;
+    targetY = e.clientY / innerHeight;
+    hasPointer = true;
+    cursorGlow.style.setProperty("--mx", e.clientX+"px");
+    cursorGlow.style.setProperty("--my", e.clientY+"px");
+    cursorGlow.classList.add("active");
+  }, { passive:true });
+  document.addEventListener("mouseleave", ()=> cursorGlow.classList.remove("active"));
+
+  let running = !document.hidden;
+  document.addEventListener("visibilitychange", ()=>{
+    running = !document.hidden;
+    if(running) requestAnimationFrame(draw);
+  });
+
+  let t = 0;
+  function draw(){
+    t += 0.008;
+    mouseX += (targetX - mouseX) * 0.035;
+    mouseY += (targetY - mouseY) * 0.035;
+    ctx.clearRect(0, 0, w, h);
+    for(const b of blobs){
+      const driftX = Math.sin(t*b.speed + b.phase) * 0.05;
+      const driftY = Math.cos(t*b.speed*0.8 + b.phase) * 0.05;
+      const parallaxX = hasPointer ? (mouseX-0.5) * 0.07 * b.depth : 0;
+      const parallaxY = hasPointer ? (mouseY-0.5) * 0.07 * b.depth : 0;
+      const px = (b.baseX + driftX + parallaxX) * w;
+      const py = (b.baseY + driftY + parallaxY) * h;
+      const rad = b.r * dpr;
+      const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
+      grad.addColorStop(0, b.color);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI*2);
+      ctx.fill();
+    }
+    if(running && !reduceMotion) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// Generic hover-tilt for any .tilt-card element: rotates gently toward the
+// cursor and resets on mouse-out. Safe to call repeatedly — elements already
+// wired are skipped.
+function attachTilt(selector){
+  document.querySelectorAll(selector).forEach(el=>{
+    if(el.dataset.tiltBound) return;
+    el.dataset.tiltBound = "1";
+    el.addEventListener("mousemove", e=>{
+      const rect = el.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      el.style.transform = `perspective(700px) rotateX(${(-py*7).toFixed(2)}deg) rotateY(${(px*7).toFixed(2)}deg) translateY(-2px)`;
+    });
+    el.addEventListener("mouseleave", ()=>{ el.style.transform = ""; });
+  });
+}
+attachTilt(".pack-switcher-btn");
+
+
 /* Nothing is remembered between visits — both steps must be re-entered every time. */
 (function(){
   const ACCESS_CODE  = "WrenIsBetterThanOrinAtEverything123";
@@ -2143,6 +2315,7 @@ const LS_KEYS = {
   indexSort:"sbp_index_sort", indexOwnership:"sbp_index_ownership", indexSearch:"sbp_index_search",
   inventorySort:"sbp_inventory_sort", packInfoSort:"sbp_pack_info_sort", codeUnlocked:"sbp_code_unlocked",
   autoClaimUnlocked:"sbp_autoclaim_unlocked", autoClaimOn:"sbp_autoclaim_on", autoClaimDelay:"sbp_autoclaim_delay",
+  statsTotalOpened:"sbp_stats_total_opened", statsOpenedByPack:"sbp_stats_opened_by_pack",
 };
 
 function loadJSON(key, fallback){
@@ -2159,6 +2332,11 @@ function saveJSON(key, value){
 let inventory = loadJSON(LS_KEYS.inventory, {});   // { charId: qty }
 let newIds    = loadJSON(LS_KEYS.newIds, []);       // [charId, ...] unseen-in-inventory
 let theme     = localStorage.getItem(LS_KEYS.theme) || "dark";
+
+// Stats: how many packs have ever been opened for real (not previews),
+// overall and broken down per pack. Persists forever, only ever counts up.
+let statsTotalOpened  = parseInt(localStorage.getItem(LS_KEYS.statsTotalOpened), 10) || 0;
+let statsOpenedByPack = loadJSON(LS_KEYS.statsOpenedByPack, {}); // { packId: count }
 
 // Auto-claim: a quiet, permanent unlock (via code or by owning 2+ mythics)
 // that lets pulls claim themselves after a chosen delay instead of waiting
@@ -2294,6 +2472,7 @@ tabButtons.forEach(btn=>{
     document.getElementById("view-"+view).classList.add("active");
     if(view==="inventory"){ clearNewBadge(); renderInventory(); }
     if(view==="index"){ renderFilterPills(); renderOwnSeg(); renderIndex(); }
+    if(view==="stats"){ renderStats(); }
   });
 });
 
@@ -2555,6 +2734,52 @@ function renderOddsInto(containerId){
 }
 renderOddsInto("oddsListInventory");
 renderOddsInto("oddsListIndex");
+
+/* ======================= STATS VIEW ======================= */
+
+function renderStats(){
+  const totalChars   = CHARACTERS.length;
+  const ownedUnique  = CHARACTERS.filter(c=>inventory[c.id] > 0).length;
+  const totalCopies  = Object.values(inventory).reduce((s,n)=>s+n, 0);
+  const completionPct= totalChars ? Math.round(ownedUnique/totalChars*100) : 0;
+
+  document.getElementById("statsSummaryGrid").innerHTML = `
+    <div class="stat-tile tilt-card"><div class="stat-value">${statsTotalOpened}</div><div class="stat-label">Packs opened</div></div>
+    <div class="stat-tile tilt-card"><div class="stat-value">${totalCopies}</div><div class="stat-label">Cards claimed</div></div>
+    <div class="stat-tile tilt-card"><div class="stat-value">${ownedUnique}/${totalChars}</div><div class="stat-label">Unique collected</div></div>
+    <div class="stat-tile tilt-card"><div class="stat-value">${completionPct}%</div><div class="stat-label">Completion</div></div>
+  `;
+
+  document.getElementById("statsRarityGrid").innerHTML = RARITY_ORDER.map(key=>{
+    const r = RARITIES[key];
+    const inRarity = CHARACTERS.filter(c=>c.rarity===key);
+    const owned = inRarity.filter(c=>inventory[c.id] > 0).length;
+    const total = inRarity.length;
+    const pct = total ? Math.round(owned/total*100) : 0;
+    return `<div class="odds-row stats-row">
+      <span class="name"><span class="swatch" style="background:linear-gradient(120deg, ${r.color}, ${r.color2}); box-shadow:0 0 8px ${r.color}"></span>${r.label}</span>
+      <span class="stats-row-right">
+        <span class="stats-frac">${owned}/${total}</span>
+        <span class="mini-bar"><span class="mini-bar-fill" style="width:${pct}%; background:linear-gradient(120deg, ${r.color}, ${r.color2})"></span></span>
+      </span>
+    </div>`;
+  }).join("");
+
+  const maxPackOpened = Math.max(1, ...PACKS.map(p=>statsOpenedByPack[p.id] || 0));
+  document.getElementById("statsPackGrid").innerHTML = PACKS.map(p=>{
+    const count = statsOpenedByPack[p.id] || 0;
+    const pct = Math.round(count/maxPackOpened*100);
+    return `<div class="odds-row stats-row">
+      <span class="name"><span class="swatch" style="background:linear-gradient(120deg, ${p.color}, ${p.color2}); box-shadow:0 0 8px ${p.color}"></span>${p.name}</span>
+      <span class="stats-row-right">
+        <span class="stats-frac">${count}</span>
+        <span class="mini-bar"><span class="mini-bar-fill" style="width:${pct}%; background:linear-gradient(120deg, ${p.color}, ${p.color2})"></span></span>
+      </span>
+    </div>`;
+  }).join("");
+
+  attachTilt(".stat-tile");
+}
 
 /* ======================= INVENTORY VIEW ======================= */
 
@@ -3194,6 +3419,10 @@ function scheduleHeartbeats(chargeTime){
 
 function startPackOpening(packId){
   const pack = PACKS.find(p=>p.id===packId) || PACKS[0];
+  statsTotalOpened++;
+  localStorage.setItem(LS_KEYS.statsTotalOpened, String(statsTotalOpened));
+  statsOpenedByPack[pack.id] = (statsOpenedByPack[pack.id] || 0) + 1;
+  saveJSON(LS_KEYS.statsOpenedByPack, statsOpenedByPack);
   let rarity = pickRarity();
   let character = pickCharacter(pack.id, rarity);
   // If there was no character at the rolled rarity yet, pickCharacter fell back
