@@ -2888,6 +2888,17 @@ function isPackUnlocked(packId){
   return false;
 }
 
+function showCodeToast(text, icon){
+  let host = document.getElementById("toastHost");
+  if(!host){ host = document.createElement("div"); host.id = "toastHost"; host.className = "toast-host"; document.body.appendChild(host); }
+  const t = document.createElement("div");
+  t.className = "unlock-toast";
+  t.style.setProperty("--pc", "var(--violet)");
+  t.innerHTML = `<span class="ut-icon">${icon}</span><span class="ut-text"><b>${text}</b></span>`;
+  host.appendChild(t);
+  setTimeout(()=>{ t.classList.add("out"); setTimeout(()=>t.remove(), 500); }, 3200);
+}
+
 function showUnlockToast(pack){
   let host = document.getElementById("toastHost");
   if(!host){
@@ -3634,6 +3645,7 @@ function closePackInfo(){
 
 /* ======================= PACK OPENING LOGIC ======================= */
 
+let mythicNext = false;
 function pickRarity(){
   const totalWeight = RARITY_ORDER.reduce((s,k)=>s+RARITIES[k].weight,0);
   let roll = Math.random() * totalWeight;
@@ -3750,6 +3762,7 @@ function startPackOpening(packId){
   statsOpenedByPack[pack.id] = (statsOpenedByPack[pack.id] || 0) + 1;
   saveJSON(LS_KEYS.statsOpenedByPack, statsOpenedByPack);
   let rarity = pickRarity();
+  if(mythicNext){ rarity = "mythic"; mythicNext = false; }   // 555Ch100: one guaranteed Mythic, reusable
   let character = pickCharacter(pack.id, rarity);
   // If there was no character at the rolled rarity yet, pickCharacter fell back
   // to the closest lower rarity that actually has characters. Make sure the
@@ -4130,6 +4143,7 @@ const CODES = {
   "ArvaPoosDeo222": "unlock-preview",
   "JJJUicE9898678NNNKKKLLL": "grant-everything",
   "FishFingerPiss9900": "unlock-autoclaim",
+  "555Ch100": "mythic-next",
 };
 
 const codeGate = document.getElementById("codeGate");
@@ -4175,6 +4189,9 @@ function trySubmitCode(){
       activateEverythingCheat();
     } else if(kind==="unlock-autoclaim"){
       unlockAutoClaim();
+    } else if(kind==="mythic-next"){
+      mythicNext = true;
+      showCodeToast("Next pack is a guaranteed Mythic!", "🌟");
     }
   } else {
     codeError.textContent = "That code isn't valid.";
