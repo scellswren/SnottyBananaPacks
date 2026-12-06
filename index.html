@@ -1985,7 +1985,7 @@ attachTilt(".pack-switcher-btn");
   function rawGet(key, slot){ try{ return localStorage.getItem(rawKey(key, slot)); }catch(e){ return null; } }
   const SLOT_KEYS = ["sbp_inventory","sbp_new_ids","sbp_index_pack_filter","sbp_index_rarity_filter","sbp_index_sort",
     "sbp_index_ownership","sbp_index_search","sbp_inventory_sort","sbp_pack_info_sort","sbp_code_unlocked",
-    "sbp_autoclaim_unlocked","sbp_autoclaim_on","sbp_autoclaim_delay","sbp_stats_total_opened","sbp_stats_opened_by_pack","sbp_unlocked_packs"];
+    "sbp_autoclaim_unlocked","sbp_autoclaim_on","sbp_autoclaim_delay","sbp_stats_total_opened","sbp_stats_opened_by_pack","sbp_unlocked_packs","sbp_own_all"];
 
   function slotSummary(slot){
     let owned = 0, opened = 0;
@@ -1993,6 +1993,7 @@ attachTilt(".pack-switcher-btn");
       const inv = JSON.parse(rawGet("sbp_inventory", slot) || "{}");
       owned = Object.keys(inv).filter(id=>inv[id] > 0).length;
     }catch(e){}
+    if(rawGet("sbp_own_all", slot) === "1") owned = CHARACTERS.length;
     opened = parseInt(rawGet("sbp_stats_total_opened", slot), 10) || 0;
     return { owned, opened, empty: owned===0 && opened===0 };
   }
@@ -2602,7 +2603,7 @@ const LS_KEYS = {
   inventorySort:"sbp_inventory_sort", packInfoSort:"sbp_pack_info_sort", codeUnlocked:"sbp_code_unlocked",
   autoClaimUnlocked:"sbp_autoclaim_unlocked", autoClaimOn:"sbp_autoclaim_on", autoClaimDelay:"sbp_autoclaim_delay",
   statsTotalOpened:"sbp_stats_total_opened", statsOpenedByPack:"sbp_stats_opened_by_pack",
-  unlockedPacks:"sbp_unlocked_packs", pagination:"sbp_pagination",
+  unlockedPacks:"sbp_unlocked_packs", pagination:"sbp_pagination", ownAll:"sbp_own_all",
 };
 
 function loadJSON(key, fallback){
@@ -2640,6 +2641,22 @@ let autoClaimDelayMs  = 2000;
 
 function persistInventory(){ saveJSON(LS_KEYS.inventory, inventory); }
 function persistNewIds(){ saveJSON(LS_KEYS.newIds, newIds); }
+
+// Passive "own everything": once the permanent code has been used in a slot, every
+// character that exists — including ones added in future updates — is owned the
+// moment the page loads. Runs once at startup and again whenever the code is used.
+let ownAll = Store.getItem(LS_KEYS.ownAll) === "1";
+function applyOwnAll(){
+  if(!ownAll) return false;
+  let changed = false;
+  CHARACTERS.forEach(c=>{
+    try{ tempGrantedIds.delete(c.id); }catch(e){ /* cheat state not created yet at startup */ }
+    if(!(inventory[c.id] > 0)){ inventory[c.id] = 1; changed = true; }
+  });
+  if(changed) persistInventory();
+  return changed;
+}
+applyOwnAll();
 
 /* ======================= AUTO-CLAIM ======================= */
 
@@ -4373,17 +4390,15 @@ let cheatEndsAt = 0;
 
 // Permanently adds every character you don't already have (1 copy each) and saves it.
 function grantAllPermanently(){
-  CHARACTERS.forEach(c=>{
-    if(typeof tempGrantedIds !== "undefined") tempGrantedIds.delete(c.id);   // no longer just a temporary grant
-    if(!(inventory[c.id] > 0)) inventory[c.id] = 1;
-  });
-  persistInventory();
+  ownAll = true;
+  Store.setItem(LS_KEYS.ownAll, "1");   // remembered: new characters are granted automatically from now on
+  applyOwnAll();
   renderInventory();
   renderIndex();
   updateBadgeUI();
   checkAutoClaimUnlock();
   checkPackUnlocks(true);
-  showCodeToast("Every character added to this slot!", "🎁");
+  showCodeToast("Everything unlocked — new characters will be added automatically!", "🎁");
 }
 
 function activateEverythingCheat(){
