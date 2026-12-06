@@ -2082,24 +2082,17 @@ attachTilt(".pack-switcher-btn");
     updateFullscreenFab();
   }
 
-  function grantAccess(){
-    try{ sessionStorage.setItem("sbp_verified", "1"); }catch(e){}
-    showSlotScreen();
-  }
+  function grantAccess(){ showSlotScreen(); }
 
-  // Swap slot: reload back to the slot picker. Already-verified tabs skip the codes.
+  // Swap slot: reload the page. Verification is never remembered, so the access
+  // code and the arrow code are asked for again every single time.
   document.getElementById("switchSlotBtn").addEventListener("click", ()=>{
     Sound.click();
-    try{ sessionStorage.setItem("sbp_verified", "1"); }catch(e){}
+    try{ sessionStorage.removeItem("sbp_verified"); }catch(e){}
     location.reload();
   });
-  let alreadyVerified = false;
-  try{ alreadyVerified = sessionStorage.getItem("sbp_verified") === "1"; }catch(e){}
-  if(alreadyVerified){
-    lockScreen.style.display = "none";
-    arrowScreen.style.display = "none";
-    showSlotScreen();
-  }
+  // Back/forward cache can restore an already-unlocked page — never allow that.
+  window.addEventListener("pageshow", (e)=>{ if(e.persisted) location.reload(); });
 
   function submitArrow(dir, btnEl){
     if(arrowScreen.style.display === "none") return;
