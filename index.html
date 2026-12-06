@@ -1351,6 +1351,154 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
   .pack-card{ width:210px; height:280px; }
   .opening-pack{ width:170px; height:230px; }
 }
+
+/* ============================= SAVE SLOTS ============================= */
+.slot-card{ max-width:440px; }
+.slot-list{ display:flex; flex-direction:column; gap:12px; text-align:left; transition:opacity .25s ease, filter .25s ease; }
+.slot-list.dimmed{ opacity:.35; filter:blur(1px); pointer-events:none; }
+.slot-row{
+  display:flex; gap:8px; align-items:stretch;
+  animation:slotIn .5s cubic-bezier(.2,1,.3,1) both;
+}
+@keyframes slotIn{ from{ opacity:0; transform:translateY(14px) scale(.97); } to{ opacity:1; transform:none; } }
+.slot-main{
+  flex:1 1 auto; display:flex; align-items:center; gap:14px; text-align:left;
+  background:var(--surface); color:var(--text);
+  border:1px solid var(--border); border-radius:18px; padding:12px 16px 12px 12px;
+  position:relative; overflow:hidden;
+  transition:transform .2s cubic-bezier(.3,1.4,.6,1), border-color .2s ease, box-shadow .25s ease, background .2s ease;
+}
+.slot-main::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,.14) 50%, transparent 70%);
+  transform:translateX(-120%); transition:transform .6s ease;
+}
+.slot-main:hover{ transform:translateY(-3px); border-color:var(--violet); background:var(--surface-2); box-shadow:0 14px 28px -12px rgba(168,85,247,.55); }
+.slot-main:hover::after{ transform:translateX(120%); }
+.slot-main:active{ transform:translateY(0) scale(.98); }
+.slot-num{
+  width:44px; height:44px; border-radius:14px; flex:none;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:800; font-size:20px; color:#241a00;
+  background:linear-gradient(130deg, var(--banana), var(--banana-deep));
+  box-shadow:0 6px 14px rgba(255,170,40,.35);
+}
+.slot-row:nth-child(2) .slot-num{ background:linear-gradient(130deg, var(--sky), #1B7FE0); color:#04243a; box-shadow:0 6px 14px rgba(58,203,255,.35); }
+.slot-row:nth-child(3) .slot-num{ background:linear-gradient(130deg, var(--pink), var(--violet)); color:#fff; box-shadow:0 6px 14px rgba(255,79,163,.35); }
+.slot-text{ display:flex; flex-direction:column; gap:2px; flex:1 1 auto; min-width:0; }
+.slot-name{ font-family:var(--font-display); font-weight:800; font-size:17px; }
+.slot-meta{ font-size:12.5px; font-weight:600; color:var(--text-muted); }
+.slot-row.is-empty .slot-meta{ font-style:italic; }
+.slot-go{ font-size:12.5px; font-weight:800; color:var(--violet); white-space:nowrap; transition:transform .2s ease; }
+.slot-main:hover .slot-go{ transform:translateX(3px); }
+.slot-reset{
+  width:50px; flex:none; border-radius:16px; font-size:18px;
+  background:var(--surface); border:1px solid var(--border); color:var(--text);
+  transition:transform .2s cubic-bezier(.3,1.4,.6,1), background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.slot-reset:hover{ background:color-mix(in srgb, var(--pink) 22%, var(--surface)); border-color:var(--pink); transform:translateY(-2px) rotate(-6deg); box-shadow:0 10px 20px -10px rgba(255,79,163,.7); }
+.slot-reset:active{ transform:scale(.92); }
+.slot-reset-panel{
+  margin-top:18px; padding:18px; text-align:center; border-radius:18px;
+  background:color-mix(in srgb, var(--pink) 10%, var(--surface));
+  border:1px solid color-mix(in srgb, var(--pink) 45%, var(--border));
+  animation:popIn .3s cubic-bezier(.3,1.4,.5,1);
+}
+.slot-reset-title{ font-family:var(--font-display); font-weight:800; font-size:17px; margin-bottom:4px; }
+.slot-reset-sub{ font-size:12.5px; color:var(--text-muted); font-weight:500; margin:0 0 12px; }
+.slot-reset-actions{ display:flex; gap:10px; margin-top:12px; }
+.slot-btn{
+  flex:1; border:none; border-radius:14px; padding:12px; font-family:var(--font-display); font-weight:700; font-size:14px;
+  transition:transform .18s cubic-bezier(.3,1.5,.6,1), box-shadow .2s ease, background .2s ease;
+}
+.slot-btn:hover{ transform:translateY(-2px); }
+.slot-btn:active{ transform:scale(.96); }
+.slot-btn.ghost{ background:var(--surface-2); color:var(--text); border:1px solid var(--border-strong); }
+.slot-btn.danger{ background:linear-gradient(120deg, var(--pink), #ff2f7c); color:#fff; box-shadow:0 10px 22px rgba(255,50,120,.35); }
+.slot-chip{
+  align-self:center; font-family:var(--font-body); font-size:11px; font-weight:800; letter-spacing:.4px;
+  padding:3px 10px; border-radius:999px; margin-left:4px;
+  background:color-mix(in srgb, var(--violet) 20%, var(--surface)); color:var(--text);
+  border:1px solid color-mix(in srgb, var(--violet) 50%, var(--border));
+}
+@media (max-width:760px){ .slot-chip{ display:none !important; } }
+
+/* ============================= FRESHEN-UP: UI + EFFECTS ============================= */
+/* Gate cards: slow rotating rainbow edge + floating sparkles behind them */
+.lock-card{ position:relative; isolation:isolate; }
+.lock-card::before{
+  content:''; position:absolute; inset:-1.5px; z-index:-1; border-radius:calc(var(--radius-lg) + 1.5px);
+  background:conic-gradient(from var(--edge-angle, 0deg), var(--banana), var(--pink), var(--violet), var(--sky), var(--slime), var(--banana));
+  opacity:.55; filter:blur(.3px);
+  animation:edgeSpin 7s linear infinite;
+}
+.lock-card::after{ content:''; position:absolute; inset:0; z-index:-1; border-radius:var(--radius-lg); background:var(--bg-elevated); }
+@property --edge-angle{ syntax:'<angle>'; initial-value:0deg; inherits:false; }
+@keyframes edgeSpin{ to{ --edge-angle:360deg; } }
+.lock-screen::after{
+  content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.7;
+  background-image:
+    radial-gradient(2px 2px at 12% 22%, rgba(255,210,63,.9), transparent 60%),
+    radial-gradient(2px 2px at 78% 14%, rgba(255,79,163,.9), transparent 60%),
+    radial-gradient(3px 3px at 64% 72%, rgba(58,203,255,.8), transparent 60%),
+    radial-gradient(2px 2px at 26% 80%, rgba(168,85,247,.9), transparent 60%),
+    radial-gradient(2px 2px at 90% 55%, rgba(126,217,87,.8), transparent 60%),
+    radial-gradient(3px 3px at 44% 8%, rgba(255,255,255,.7), transparent 60%);
+  animation:sparkleDrift 9s ease-in-out infinite alternate;
+}
+@keyframes sparkleDrift{ from{ transform:translateY(0); opacity:.4; } to{ transform:translateY(-18px); opacity:.9; } }
+.lock-emoji{ animation:emojiBob 3.2s ease-in-out infinite; }
+@keyframes emojiBob{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-6px) rotate(3deg); } }
+
+/* Buttons: soft light sweep */
+.lock-btn, .tab-btn.active{ position:relative; overflow:hidden; }
+.lock-btn::after, .tab-btn.active::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%);
+  transform:translateX(-130%); animation:btnSweep 3.6s ease-in-out infinite;
+}
+@keyframes btnSweep{ 0%,55%{ transform:translateX(-130%); } 85%,100%{ transform:translateX(130%); } }
+
+/* Header: animated gradient brand + accent line */
+.brand b{ background-size:200% 100%; animation:brandFlow 6s ease-in-out infinite alternate; }
+@keyframes brandFlow{ from{ background-position:0% 50%; } to{ background-position:100% 50%; } }
+.brand .peel{ animation:peelWiggle 5s ease-in-out infinite; }
+@keyframes peelWiggle{ 0%,88%,100%{ transform:rotate(-6deg); } 92%{ transform:rotate(8deg) scale(1.12); } 96%{ transform:rotate(-12deg) scale(1.08); } }
+.app-header::after{
+  content:''; position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, var(--violet), var(--pink), var(--banana), transparent);
+  background-size:200% 100%; opacity:.55; animation:headerLine 8s linear infinite;
+}
+@keyframes headerLine{ to{ background-position:200% 0; } }
+
+/* Section titles + progress */
+.section-head h1{ background:linear-gradient(100deg, var(--text), color-mix(in srgb, var(--violet) 70%, var(--text))); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.home-progress-fill{ position:relative; overflow:hidden; }
+.home-progress-fill::after{
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+  transform:translateX(-100%); animation:btnSweep 2.4s ease-in-out infinite;
+}
+
+/* Cards and controls: glossy edge on hover, livelier press feedback */
+.char-tile, .odds-card, .rarity-preview-btn, .pack-chooser-row{ position:relative; }
+.char-tile:hover{ box-shadow:var(--shadow-lg), 0 0 0 1px color-mix(in srgb, var(--violet) 35%, transparent), 0 18px 38px -16px rgba(168,85,247,.5); }
+.icon-btn:hover{ box-shadow:var(--shadow-md), 0 0 18px -4px rgba(168,85,247,.55); }
+.icon-btn:hover{ transform:translateY(-2px) rotate(-5deg); }
+.tab-btn:not(.active):hover{ box-shadow:inset 0 0 0 1px var(--border-strong); }
+.pill-btn:hover, .pack-chip:hover{ box-shadow:0 8px 18px -10px rgba(168,85,247,.6); }
+.odds-card, .code-gate, .stats-summary-grid > *{ transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.odds-card:hover, .stats-summary-grid > *:hover{ transform:translateY(-3px); border-color:var(--border-strong); box-shadow:var(--shadow-md); }
+.fullscreen-fab:hover, .back-to-top-fab:hover{ box-shadow:var(--shadow-lg), 0 0 22px -4px rgba(168,85,247,.6); }
+
+/* Nicer focus + selection feel */
+:focus-visible{ outline:3px solid var(--banana); outline-offset:3px; box-shadow:0 0 0 6px rgba(255,210,63,.18); }
+.lock-input:focus{ box-shadow:0 0 0 4px rgba(168,85,247,.22), 0 8px 24px -10px rgba(168,85,247,.6); }
+
+@media (prefers-reduced-motion: reduce){
+  .lock-card::before, .lock-screen::after, .lock-emoji, .lock-btn::after, .tab-btn.active::after,
+  .brand b, .brand .peel, .app-header::after, .home-progress-fill::after{ animation:none !important; }
+}
 </style>
 </head>
 <body>
@@ -1391,12 +1539,33 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
   </div>
 </div>
 
+
+<!-- Save slot picker: shown after both verification steps -->
+<div class="lock-screen" id="slotScreen" style="display:none">
+  <div class="lock-card slot-card" id="slotCard">
+    <div class="lock-emoji">💾</div>
+    <h1 class="lock-title"><span class="peel">🍌</span>Choose a save slot</h1>
+    <p class="lock-sub">Each slot keeps its own packs, inventory and stats</p>
+    <div class="slot-list" id="slotList"></div>
+    <div class="slot-reset-panel" id="slotResetPanel" style="display:none">
+      <div class="slot-reset-title" id="slotResetTitle">Reset Slot 1</div>
+      <p class="slot-reset-sub">This permanently erases everything in this slot. Enter the reset code to confirm.</p>
+      <input type="password" id="slotResetInput" class="lock-input" placeholder="Reset code" autocomplete="off" spellcheck="false" autocapitalize="off">
+      <div class="slot-reset-actions">
+        <button class="slot-btn ghost" id="slotResetCancel">Cancel</button>
+        <button class="slot-btn danger" id="slotResetConfirm">Reset slot</button>
+      </div>
+    </div>
+    <div class="lock-error" id="slotError"></div>
+  </div>
+</div>
+
 <!-- Floating fullscreen re-entry button -->
 <button class="fullscreen-fab" id="fullscreenFab" title="Enter fullscreen" aria-label="Toggle fullscreen" style="display:none">⛶</button>
 <button class="back-to-top-fab" id="backToTopFab" title="Back to top" aria-label="Back to top" style="display:none">↑</button>
 
 <header class="app-header">
-  <div class="brand"><span class="peel">👃</span><b>Snotty</b><span class="label">Banana Packs</span></div>
+  <div class="brand"><span class="peel">👃</span><b>Snotty</b><span class="label">Banana Packs</span><span class="slot-chip" id="slotChip" style="display:none"></span></div>
   <nav class="tabs" id="tabs">
     <button class="tab-btn active" data-view="home">Home</button>
     <button class="tab-btn" data-view="inventory">Inventory<span class="badge" id="invBadge" style="display:none">0</span></button>
@@ -1822,13 +1991,122 @@ attachTilt(".pack-switcher-btn");
     }
   }
 
-  function grantAccess(){
+  /* ----- step 3: save slots ----- */
+  const RESET_CODE = "OrinPicksHisEar929292";
+  const SLOT_COUNT = 3;
+  const slotScreen = document.getElementById("slotScreen");
+  const slotCard   = document.getElementById("slotCard");
+  const slotList   = document.getElementById("slotList");
+  const slotError  = document.getElementById("slotError");
+  const resetPanel = document.getElementById("slotResetPanel");
+  const resetTitle = document.getElementById("slotResetTitle");
+  const resetInput = document.getElementById("slotResetInput");
+  let resetTarget = null;
+  let booted = false;
+
+  // Same key layout as the app's Store, read straight from localStorage.
+  function rawKey(key, slot){ return slot===1 ? key : key.replace(/^sbp_/, "sbp_s"+slot+"_"); }
+  function rawGet(key, slot){ try{ return localStorage.getItem(rawKey(key, slot)); }catch(e){ return null; } }
+  const SLOT_KEYS = ["sbp_inventory","sbp_new_ids","sbp_index_pack_filter","sbp_index_rarity_filter","sbp_index_sort",
+    "sbp_index_ownership","sbp_index_search","sbp_inventory_sort","sbp_pack_info_sort","sbp_code_unlocked",
+    "sbp_autoclaim_unlocked","sbp_autoclaim_on","sbp_autoclaim_delay","sbp_stats_total_opened","sbp_stats_opened_by_pack"];
+
+  function slotSummary(slot){
+    let owned = 0, opened = 0;
+    try{
+      const inv = JSON.parse(rawGet("sbp_inventory", slot) || "{}");
+      owned = Object.keys(inv).filter(id=>inv[id] > 0).length;
+    }catch(e){}
+    opened = parseInt(rawGet("sbp_stats_total_opened", slot), 10) || 0;
+    return { owned, opened, empty: owned===0 && opened===0 };
+  }
+
+  function renderSlots(){
+    slotList.innerHTML = "";
+    for(let n=1; n<=SLOT_COUNT; n++){
+      const info = slotSummary(n);
+      const row = document.createElement("div");
+      row.className = "slot-row" + (info.empty ? " is-empty" : "");
+      row.style.animationDelay = (n*70)+"ms";
+      row.innerHTML = `
+        <button class="slot-main" data-slot="${n}">
+          <span class="slot-num">${n}</span>
+          <span class="slot-text">
+            <span class="slot-name">Slot ${n}</span>
+            <span class="slot-meta">${info.empty ? "Empty — start fresh" : `${info.owned} characters · ${info.opened} packs opened`}</span>
+          </span>
+          <span class="slot-go">${info.empty ? "New" : "Play"} ▸</span>
+        </button>
+        <button class="slot-reset" data-reset="${n}" title="Reset slot ${n}" aria-label="Reset slot ${n}">🗑️</button>`;
+      slotList.appendChild(row);
+    }
+    slotList.querySelectorAll(".slot-main").forEach(b=>b.addEventListener("click", ()=>{
+      Sound.click(); chooseSlot(parseInt(b.dataset.slot,10));
+    }));
+    slotList.querySelectorAll(".slot-reset").forEach(b=>b.addEventListener("click", ()=>{
+      Sound.click(); openReset(parseInt(b.dataset.reset,10));
+    }));
+  }
+
+  function showSlotScreen(){
+    renderSlots();
+    closeReset();
     arrowScreen.classList.add("unlocked");
     setTimeout(()=>{ arrowScreen.style.display = "none"; }, 400);
+    slotScreen.style.display = "flex";
+    slotScreen.classList.remove("unlocked");
+  }
+
+  function openReset(n){
+    resetTarget = n;
+    resetTitle.textContent = "Reset Slot " + n;
+    resetInput.value = "";
+    slotError.classList.remove("show");
+    resetPanel.style.display = "block";
+    slotList.classList.add("dimmed");
+    resetInput.focus();
+  }
+  function closeReset(){
+    resetTarget = null;
+    resetPanel.style.display = "none";
+    slotList.classList.remove("dimmed");
+    slotError.classList.remove("show");
+  }
+  function confirmReset(){
+    if(resetTarget === null) return;
+    if(resetInput.value !== RESET_CODE){
+      slotError.textContent = "Wrong reset code.";
+      slotError.classList.add("show");
+      slotCard.classList.remove("shake-lock"); void slotCard.offsetWidth; slotCard.classList.add("shake-lock");
+      resetInput.value = ""; resetInput.focus();
+      return;
+    }
+    try{ SLOT_KEYS.forEach(k=>localStorage.removeItem(rawKey(k, resetTarget))); }catch(e){}
+    Sound.claim();
+    const n = resetTarget;
+    closeReset();
+    renderSlots();
+    slotError.textContent = "Slot " + n + " has been reset.";
+    slotError.style.color = "var(--slime)";
+    slotError.classList.add("show");
+    setTimeout(()=>{ slotError.classList.remove("show"); slotError.style.color = ""; }, 2400);
+  }
+  document.getElementById("slotResetCancel").addEventListener("click", ()=>{ Sound.click(); closeReset(); });
+  document.getElementById("slotResetConfirm").addEventListener("click", confirmReset);
+  resetInput.addEventListener("keydown", (e)=>{ if(e.key==="Enter") confirmReset(); if(e.key==="Escape") closeReset(); });
+
+  function chooseSlot(n){
+    if(booted) return;
+    booted = true;
+    slotScreen.classList.add("unlocked");
+    setTimeout(()=>{ slotScreen.style.display = "none"; }, 400);
+    bootApp(n);
     requestFullscreenSafely();
     fullscreenFab.style.display = "flex";
     updateFullscreenFab();
   }
+
+  function grantAccess(){ showSlotScreen(); }
 
   function submitArrow(dir, btnEl){
     if(arrowScreen.style.display === "none") return;
@@ -2307,6 +2585,23 @@ const Sound = (function(){
   return { click, pillSelect, packSelect, heartbeatTick, burst, claim, fanfare, honk, setEnabled, isEnabled };
 })();
 
+
+/* ======================= SAVE SLOTS ======================= */
+let ACTIVE_SLOT = 1;
+const GLOBAL_KEYS = new Set(["sbp_theme","sbp_pack_glow"]);   // look & feel is shared by every slot
+function slotKey(key, slot){
+  if(GLOBAL_KEYS.has(key) || slot === 1) return key;          // slot 1 = the original save, untouched
+  return key.replace(/^sbp_/, "sbp_s"+slot+"_");
+}
+const Store = {
+  getItem(k){ return localStorage.getItem(slotKey(k, ACTIVE_SLOT)); },
+  setItem(k,v){ return localStorage.setItem(slotKey(k, ACTIVE_SLOT), v); },
+  removeItem(k){ return localStorage.removeItem(slotKey(k, ACTIVE_SLOT)); }
+};
+function bootApp(slot){
+ACTIVE_SLOT = slot;
+document.getElementById("slotChip").textContent = "Slot " + slot;
+document.getElementById("slotChip").style.display = "inline-flex";
 /* ======================= STORAGE ======================= */
 
 const LS_KEYS = {
@@ -2320,33 +2615,33 @@ const LS_KEYS = {
 
 function loadJSON(key, fallback){
   try{
-    const raw = localStorage.getItem(key);
+    const raw = Store.getItem(key);
     if(raw===null) return fallback;
     return JSON.parse(raw);
   }catch(e){ return fallback; }
 }
 function saveJSON(key, value){
-  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){ /* storage unavailable */ }
+  try{ Store.setItem(key, JSON.stringify(value)); }catch(e){ /* storage unavailable */ }
 }
 
 let inventory = loadJSON(LS_KEYS.inventory, {});   // { charId: qty }
 let newIds    = loadJSON(LS_KEYS.newIds, []);       // [charId, ...] unseen-in-inventory
-let theme     = localStorage.getItem(LS_KEYS.theme) || "dark";
+let theme     = Store.getItem(LS_KEYS.theme) || "dark";
 
 // Stats: how many packs have ever been opened for real (not previews),
 // overall and broken down per pack. Persists forever, only ever counts up.
-let statsTotalOpened  = parseInt(localStorage.getItem(LS_KEYS.statsTotalOpened), 10) || 0;
+let statsTotalOpened  = parseInt(Store.getItem(LS_KEYS.statsTotalOpened), 10) || 0;
 let statsOpenedByPack = loadJSON(LS_KEYS.statsOpenedByPack, {}); // { packId: count }
 
 // Auto-claim: a quiet, permanent unlock (via code or by owning 2+ mythics)
 // that lets pulls claim themselves after a chosen delay instead of waiting
 // for a tap, then immediately reopens the same pack to keep going. Once
 // unlocked it stays unlocked for the browser going forward.
-let autoClaimUnlocked = localStorage.getItem(LS_KEYS.autoClaimUnlocked) === "1";
-let autoClaimOn       = localStorage.getItem(LS_KEYS.autoClaimOn) === "1";
+let autoClaimUnlocked = Store.getItem(LS_KEYS.autoClaimUnlocked) === "1";
+let autoClaimOn       = Store.getItem(LS_KEYS.autoClaimOn) === "1";
 let autoClaimDelayMs  = 2000;
 {
-  const storedDelay = localStorage.getItem(LS_KEYS.autoClaimDelay);
+  const storedDelay = Store.getItem(LS_KEYS.autoClaimDelay);
   const parsedDelay = storedDelay===null ? NaN : parseInt(storedDelay, 10);
   if(!Number.isNaN(parsedDelay)) autoClaimDelayMs = parsedDelay;
 }
@@ -2380,7 +2675,7 @@ function updateAutoClaimUI(){
 function unlockAutoClaim(){
   if(autoClaimUnlocked) return;
   autoClaimUnlocked = true;
-  localStorage.setItem(LS_KEYS.autoClaimUnlocked, "1");
+  Store.setItem(LS_KEYS.autoClaimUnlocked, "1");
   updateAutoClaimUI();
 }
 
@@ -2397,7 +2692,7 @@ autoClaimToggleSeg.querySelectorAll(".sort-seg-btn").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     Sound.click();
     autoClaimOn = btn.dataset.on === "1";
-    localStorage.setItem(LS_KEYS.autoClaimOn, autoClaimOn ? "1" : "0");
+    Store.setItem(LS_KEYS.autoClaimOn, autoClaimOn ? "1" : "0");
     updateAutoClaimUI();
     if(autoClaimOn){
       // Nothing already mid-open? Kick the loop off right away instead of
@@ -2415,7 +2710,7 @@ autoClaimDelaySeg.querySelectorAll(".sort-seg-btn").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     Sound.click();
     autoClaimDelayMs = parseInt(btn.dataset.delay, 10);
-    localStorage.setItem(LS_KEYS.autoClaimDelay, String(autoClaimDelayMs));
+    Store.setItem(LS_KEYS.autoClaimDelay, String(autoClaimDelayMs));
     updateAutoClaimUI();
   });
 });
@@ -2425,7 +2720,7 @@ autoClaimDelaySeg.querySelectorAll(".sort-seg-btn").forEach(btn=>{
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme", t);
   document.getElementById("themeToggle").textContent = t==="dark" ? "🌙" : "☀️";
-  localStorage.setItem(LS_KEYS.theme, t);
+  Store.setItem(LS_KEYS.theme, t);
 }
 applyTheme(theme);
 document.getElementById("themeToggle").addEventListener("click", ()=>{
@@ -2436,13 +2731,13 @@ document.getElementById("themeToggle").addEventListener("click", ()=>{
 
 /* ======================= PACK GLOW TOGGLE ======================= */
 
-let packGlowOn = localStorage.getItem(LS_KEYS.packGlow) !== "off"; // on by default
+let packGlowOn = Store.getItem(LS_KEYS.packGlow) !== "off"; // on by default
 
 function applyPackGlow(on){
   document.documentElement.setAttribute("data-glow", on ? "on" : "off");
   document.getElementById("glowToggle").textContent = on ? "✨" : "🚫";
   document.getElementById("glowToggle").title = on ? "Turn off pack glow" : "Turn on pack glow";
-  localStorage.setItem(LS_KEYS.packGlow, on ? "on" : "off");
+  Store.setItem(LS_KEYS.packGlow, on ? "on" : "off");
 }
 applyPackGlow(packGlowOn);
 document.getElementById("glowToggle").addEventListener("click", ()=>{
@@ -2784,7 +3079,7 @@ function renderStats(){
 /* ======================= INVENTORY VIEW ======================= */
 
 let currentInventorySort = (function(){
-  const saved = localStorage.getItem(LS_KEYS.inventorySort);
+  const saved = Store.getItem(LS_KEYS.inventorySort);
   return (saved==="number" || saved==="rarity") ? saved : "rarity";
 })(); // "rarity" | "number" — applied within each pack group
 
@@ -2799,7 +3094,7 @@ function renderInvSortSeg(){
     btn.addEventListener("click", ()=>{
       if(btn.dataset.value===currentInventorySort) return;
       currentInventorySort = btn.dataset.value;
-      localStorage.setItem(LS_KEYS.inventorySort, currentInventorySort);
+      Store.setItem(LS_KEYS.inventorySort, currentInventorySort);
       Sound.pillSelect();
       renderInvSortSeg();
       renderInventory();
@@ -2879,22 +3174,22 @@ function renderInventory(){
 /* ======================= INDEX VIEW ======================= */
 
 let currentPackFilter = (function(){
-  const saved = localStorage.getItem(LS_KEYS.indexPackFilter);
+  const saved = Store.getItem(LS_KEYS.indexPackFilter);
   return (saved && (saved==="all" || PACKS.some(p=>p.id===saved))) ? saved : "all";
 })();
 let currentRarityFilter = (function(){
-  const saved = localStorage.getItem(LS_KEYS.indexRarityFilter);
+  const saved = Store.getItem(LS_KEYS.indexRarityFilter);
   return (saved && (saved==="all" || RARITY_ORDER.includes(saved))) ? saved : "all";
 })();
 let currentSort = (function(){
-  const saved = localStorage.getItem(LS_KEYS.indexSort);
+  const saved = Store.getItem(LS_KEYS.indexSort);
   return (saved==="number" || saved==="rarity") ? saved : "rarity";
 })();
 let currentOwnership = (function(){
-  const saved = localStorage.getItem(LS_KEYS.indexOwnership);
+  const saved = Store.getItem(LS_KEYS.indexOwnership);
   return ["all","owned","missing"].includes(saved) ? saved : "all";
 })();
-let currentSearch = localStorage.getItem(LS_KEYS.indexSearch) || "";
+let currentSearch = Store.getItem(LS_KEYS.indexSearch) || "";
 
 function scopedCharacters(){
   // Characters within the current pack scope only (used for counts/progress,
@@ -2925,7 +3220,7 @@ function renderFilterPills(){
     btn.addEventListener("click", ()=>{
       if(btn.dataset.value===currentRarityFilter) return;
       currentRarityFilter = btn.dataset.value;
-      localStorage.setItem(LS_KEYS.indexRarityFilter, currentRarityFilter);
+      Store.setItem(LS_KEYS.indexRarityFilter, currentRarityFilter);
       Sound.pillSelect(RARITY_ORDER.indexOf(btn.dataset.value));
       renderFilterPills();
       updateResetFiltersVisibility();
@@ -2956,7 +3251,7 @@ function renderPackDropdown(){
     btn.addEventListener("click", ()=>{
       if(btn.dataset.value!==currentPackFilter){
         currentPackFilter = btn.dataset.value;
-        localStorage.setItem(LS_KEYS.indexPackFilter, currentPackFilter);
+        Store.setItem(LS_KEYS.indexPackFilter, currentPackFilter);
         // switching pack scope can invalidate the current rarity filter's relevance; keep it,
         // but refresh pills so counts reflect the new scope.
         Sound.pillSelect();
@@ -3006,7 +3301,7 @@ function renderSortSeg(){
     btn.addEventListener("click", ()=>{
       if(btn.dataset.value===currentSort) return;
       currentSort = btn.dataset.value;
-      localStorage.setItem(LS_KEYS.indexSort, currentSort);
+      Store.setItem(LS_KEYS.indexSort, currentSort);
       Sound.pillSelect();
       renderSortSeg();
       updateResetFiltersVisibility();
@@ -3036,7 +3331,7 @@ function renderOwnSeg(){
     btn.addEventListener("click", ()=>{
       if(btn.dataset.value===currentOwnership) return;
       currentOwnership = btn.dataset.value;
-      localStorage.setItem(LS_KEYS.indexOwnership, currentOwnership);
+      Store.setItem(LS_KEYS.indexOwnership, currentOwnership);
       Sound.pillSelect();
       renderOwnSeg();
       updateResetFiltersVisibility();
@@ -3054,7 +3349,7 @@ indexSearchInput.value = currentSearch; // restore last search on load
 indexSearchClear.style.display = currentSearch ? "flex" : "none";
 indexSearchInput.addEventListener("input", ()=>{
   currentSearch = indexSearchInput.value.trim().toLowerCase();
-  localStorage.setItem(LS_KEYS.indexSearch, currentSearch);
+  Store.setItem(LS_KEYS.indexSearch, currentSearch);
   indexSearchClear.style.display = currentSearch ? "flex" : "none";
   updateResetFiltersVisibility();
   renderIndex();
@@ -3063,7 +3358,7 @@ indexSearchClear.addEventListener("click", ()=>{
   if(!indexSearchInput.value) return;
   indexSearchInput.value = "";
   currentSearch = "";
-  localStorage.setItem(LS_KEYS.indexSearch, "");
+  Store.setItem(LS_KEYS.indexSearch, "");
   indexSearchClear.style.display = "none";
   Sound.click();
   updateResetFiltersVisibility();
@@ -3086,11 +3381,11 @@ resetFiltersBtn.addEventListener("click", ()=>{
   currentSort = "rarity";
   currentOwnership = "all";
   currentSearch = "";
-  localStorage.setItem(LS_KEYS.indexPackFilter, currentPackFilter);
-  localStorage.setItem(LS_KEYS.indexRarityFilter, currentRarityFilter);
-  localStorage.setItem(LS_KEYS.indexSort, currentSort);
-  localStorage.setItem(LS_KEYS.indexOwnership, currentOwnership);
-  localStorage.setItem(LS_KEYS.indexSearch, currentSearch);
+  Store.setItem(LS_KEYS.indexPackFilter, currentPackFilter);
+  Store.setItem(LS_KEYS.indexRarityFilter, currentRarityFilter);
+  Store.setItem(LS_KEYS.indexSort, currentSort);
+  Store.setItem(LS_KEYS.indexOwnership, currentOwnership);
+  Store.setItem(LS_KEYS.indexSearch, currentSearch);
   indexSearchInput.value = "";
   indexSearchClear.style.display = "none";
   renderPackDropdown();
@@ -3227,7 +3522,7 @@ function closePreview(){ document.getElementById("previewModal").classList.remov
 /* ======================= PACK CONTENTS INFO MODAL ======================= */
 
 let currentPackInfoSort = (function(){
-  const saved = localStorage.getItem(LS_KEYS.packInfoSort);
+  const saved = Store.getItem(LS_KEYS.packInfoSort);
   return (saved==="number" || saved==="rarity") ? saved : "rarity";
 })();
 let openPackInfoId = null;
@@ -3250,7 +3545,7 @@ function renderPackInfoSortSeg(){
     btn.addEventListener("click", ()=>{
       if(btn.dataset.value===currentPackInfoSort) return;
       currentPackInfoSort = btn.dataset.value;
-      localStorage.setItem(LS_KEYS.packInfoSort, currentPackInfoSort);
+      Store.setItem(LS_KEYS.packInfoSort, currentPackInfoSort);
       Sound.pillSelect();
       renderPackInfoSortSeg();
       if(openPackInfoId) openPackInfo(openPackInfoId);
@@ -3420,7 +3715,7 @@ function scheduleHeartbeats(chargeTime){
 function startPackOpening(packId){
   const pack = PACKS.find(p=>p.id===packId) || PACKS[0];
   statsTotalOpened++;
-  localStorage.setItem(LS_KEYS.statsTotalOpened, String(statsTotalOpened));
+  Store.setItem(LS_KEYS.statsTotalOpened, String(statsTotalOpened));
   statsOpenedByPack[pack.id] = (statsOpenedByPack[pack.id] || 0) + 1;
   saveJSON(LS_KEYS.statsOpenedByPack, statsOpenedByPack);
   let rarity = pickRarity();
@@ -3842,7 +4137,7 @@ function trySubmitCode(){
     codeInput.value = "";
     codeError.classList.remove("show");
     if(kind==="unlock-preview"){
-      localStorage.setItem(LS_KEYS.codeUnlocked, "1");
+      Store.setItem(LS_KEYS.codeUnlocked, "1");
       unlockCodeTools();
     } else if(kind==="grant-everything"){
       activateEverythingCheat();
@@ -3945,7 +4240,7 @@ cheatCancelBtn.addEventListener("click", ()=>{
 });
 
 // If a valid code was entered on a previous visit, skip straight to the tools.
-if(localStorage.getItem(LS_KEYS.codeUnlocked)==="1"){
+if(Store.getItem(LS_KEYS.codeUnlocked)==="1"){
   unlockCodeTools();
 }
 
@@ -3956,6 +4251,7 @@ renderIndex();
 updateAutoClaimUI();
 checkAutoClaimUnlock();
 
+}
 })();
 </script>
 </body>
