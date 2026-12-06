@@ -2656,6 +2656,18 @@ function applyOwnAll(){
   if(changed) persistInventory();
   return changed;
 }
+// Saves that already used the permanent code before it became passive (they
+// own every character that existed back then, i.e. all but the 5 newest) are
+// upgraded automatically, so they pick up everything added since.
+(function migrateOldOwnAll(){
+  if(ownAll) return;
+  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden"]);
+  const legacy = CHARACTERS.filter(c=>!NEWEST.has(c.id));
+  if(legacy.length && legacy.every(c=>inventory[c.id] > 0)){
+    ownAll = true;
+    Store.setItem(LS_KEYS.ownAll, "1");
+  }
+})();
 applyOwnAll();
 
 /* ======================= AUTO-CLAIM ======================= */
