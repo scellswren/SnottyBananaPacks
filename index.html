@@ -173,14 +173,6 @@ a, button, .clickable{ cursor:pointer; }
   background:var(--bg);
   transition:opacity .4s ease;
 }
-.lock-screen::before{
-  content:'';
-  position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(1200px 600px at 15% -10%, rgba(255,210,63,.09), transparent 60%),
-    radial-gradient(1100px 650px at 100% 0%, rgba(168,85,247,.13), transparent 55%),
-    radial-gradient(900px 500px at 30% 100%, rgba(109,40,217,.09), transparent 60%);
-}
 .lock-screen.unlocked{ opacity:0; pointer-events:none; }
 .lock-card{
   background:var(--bg-elevated); border:1px solid var(--border-strong); border-radius:var(--radius-lg);
@@ -1435,18 +1427,6 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
 .lock-card::after{ content:''; position:absolute; inset:0; z-index:-1; border-radius:var(--radius-lg); background:var(--bg-elevated); }
 @property --edge-angle{ syntax:'<angle>'; initial-value:0deg; inherits:false; }
 @keyframes edgeSpin{ to{ --edge-angle:360deg; } }
-.lock-screen::after{
-  content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.7;
-  background-image:
-    radial-gradient(2px 2px at 12% 22%, rgba(255,210,63,.9), transparent 60%),
-    radial-gradient(2px 2px at 78% 14%, rgba(255,79,163,.9), transparent 60%),
-    radial-gradient(3px 3px at 64% 72%, rgba(58,203,255,.8), transparent 60%),
-    radial-gradient(2px 2px at 26% 80%, rgba(168,85,247,.9), transparent 60%),
-    radial-gradient(2px 2px at 90% 55%, rgba(126,217,87,.8), transparent 60%),
-    radial-gradient(3px 3px at 44% 8%, rgba(255,255,255,.7), transparent 60%);
-  animation:sparkleDrift 9s ease-in-out infinite alternate;
-}
-@keyframes sparkleDrift{ from{ transform:translateY(0); opacity:.4; } to{ transform:translateY(-18px); opacity:.9; } }
 .lock-emoji{ animation:emojiBob 3.2s ease-in-out infinite; }
 @keyframes emojiBob{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-6px) rotate(3deg); } }
 
@@ -1496,14 +1476,38 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
 .lock-input:focus{ box-shadow:0 0 0 4px rgba(168,85,247,.22), 0 8px 24px -10px rgba(168,85,247,.6); }
 
 @media (prefers-reduced-motion: reduce){
-  .lock-card::before, .lock-screen::after, .lock-emoji, .lock-btn::after, .tab-btn.active::after,
+  .lock-card::before, .lock-emoji, .lock-btn::after, .tab-btn.active::after,
   .brand b, .brand .peel, .app-header::after, .home-progress-fill::after{ animation:none !important; }
 }
+
+/* ============================= LOCKED PACKS + TOAST ============================= */
+.pack-chooser-row.locked{ opacity:.78; filter:saturate(.45); border-left-color:var(--border-strong); }
+.pack-chooser-row.locked:hover{ transform:none; background:var(--surface); box-shadow:none; }
+.pack-chooser-row.locked .pack-chooser-thumb{ filter:grayscale(1) brightness(.7); }
+.pack-chooser-row.locked .pack-chooser-count{ color:var(--text); font-weight:700; }
+.pack-chooser-bar{ display:block; height:5px; margin-top:7px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+.pack-chooser-bar i{ display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--violet), var(--pink), var(--banana)); transition:width .6s ease; }
+.pack-chooser-row.shake-lock{ animation:screenShake .4s ease-in-out; }
+.toast-host{ position:fixed; left:50%; top:78px; transform:translateX(-50%); z-index:3000; display:flex; flex-direction:column; gap:10px; align-items:center; pointer-events:none; }
+.unlock-toast{
+  display:flex; align-items:center; gap:12px; padding:12px 20px 12px 14px; border-radius:18px;
+  background:var(--bg-elevated); border:1px solid color-mix(in srgb, var(--pc, var(--violet)) 60%, var(--border-strong));
+  box-shadow:var(--shadow-lg), 0 0 34px -6px var(--pc, var(--violet));
+  animation:toastIn .5s cubic-bezier(.3,1.5,.5,1);
+  transition:opacity .45s ease, transform .45s ease;
+}
+.unlock-toast.out{ opacity:0; transform:translateY(-14px) scale(.96); }
+.unlock-toast .ut-icon{ font-size:26px; }
+.unlock-toast .ut-text{ display:flex; flex-direction:column; gap:1px; }
+.unlock-toast b{ font-family:var(--font-display); font-size:16px; }
+.unlock-toast small{ color:var(--text-muted); font-weight:600; font-size:12px; }
+@keyframes toastIn{ from{ opacity:0; transform:translateY(-20px) scale(.9); } to{ opacity:1; transform:none; } }
+.pack-chooser-row{ color:var(--text); }
+.pack-chooser-info{ display:flex; flex-direction:column; }
 </style>
 </head>
 <body>
 
-<canvas class="bg-fx" id="bgFx" aria-hidden="true"></canvas>
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
 <!-- Access gate: shown on every visit, blocks everything until the code is entered -->
@@ -1818,81 +1822,14 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
    cursor, plus a small spotlight glow that follows the pointer. Purely
    decorative — never blocks clicks (pointer-events:none throughout). */
 (function initBackgroundFX(){
-  const canvas = document.getElementById("bgFx");
   const cursorGlow = document.getElementById("cursorGlow");
-  if(!canvas || !cursorGlow) return;
-  const ctx = canvas.getContext("2d");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  let w, h, dpr;
-  function resize(){
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.width  = Math.floor(innerWidth * dpr);
-    h = canvas.height = Math.floor(innerHeight * dpr);
-  }
-  resize();
-  window.addEventListener("resize", resize);
-
-  const blobDefs = [
-    "rgba(168,85,247,.32)",  // violet
-    "rgba(255,79,163,.28)",  // pink
-    "rgba(255,210,63,.26)",  // banana
-    "rgba(58,203,255,.24)",  // sky
-    "rgba(126,217,87,.20)",  // slime
-  ];
-  const blobs = blobDefs.map(color=>({
-    baseX: Math.random(), baseY: Math.random(),
-    r: 240 + Math.random()*220,
-    depth: 0.5 + Math.random()*0.8,
-    speed: 0.35 + Math.random()*0.35,
-    phase: Math.random()*Math.PI*2,
-    color,
-  }));
-
-  let mouseX = 0.5, mouseY = 0.35, targetX = 0.5, targetY = 0.35;
-  let hasPointer = false;
-
+  if(!cursorGlow) return;
   window.addEventListener("pointermove", e=>{
-    targetX = e.clientX / innerWidth;
-    targetY = e.clientY / innerHeight;
-    hasPointer = true;
     cursorGlow.style.setProperty("--mx", e.clientX+"px");
     cursorGlow.style.setProperty("--my", e.clientY+"px");
     cursorGlow.classList.add("active");
   }, { passive:true });
   document.addEventListener("mouseleave", ()=> cursorGlow.classList.remove("active"));
-
-  let running = !document.hidden;
-  document.addEventListener("visibilitychange", ()=>{
-    running = !document.hidden;
-    if(running) requestAnimationFrame(draw);
-  });
-
-  let t = 0;
-  function draw(){
-    t += 0.008;
-    mouseX += (targetX - mouseX) * 0.035;
-    mouseY += (targetY - mouseY) * 0.035;
-    ctx.clearRect(0, 0, w, h);
-    for(const b of blobs){
-      const driftX = Math.sin(t*b.speed + b.phase) * 0.05;
-      const driftY = Math.cos(t*b.speed*0.8 + b.phase) * 0.05;
-      const parallaxX = hasPointer ? (mouseX-0.5) * 0.07 * b.depth : 0;
-      const parallaxY = hasPointer ? (mouseY-0.5) * 0.07 * b.depth : 0;
-      const px = (b.baseX + driftX + parallaxX) * w;
-      const py = (b.baseY + driftY + parallaxY) * h;
-      const rad = b.r * dpr;
-      const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
-      grad.addColorStop(0, b.color);
-      grad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(px, py, rad, 0, Math.PI*2);
-      ctx.fill();
-    }
-    if(running && !reduceMotion) requestAnimationFrame(draw);
-  }
-  draw();
 })();
 
 // Generic hover-tilt for any .tilt-card element: rotates gently toward the
@@ -2009,7 +1946,7 @@ attachTilt(".pack-switcher-btn");
   function rawGet(key, slot){ try{ return localStorage.getItem(rawKey(key, slot)); }catch(e){ return null; } }
   const SLOT_KEYS = ["sbp_inventory","sbp_new_ids","sbp_index_pack_filter","sbp_index_rarity_filter","sbp_index_sort",
     "sbp_index_ownership","sbp_index_search","sbp_inventory_sort","sbp_pack_info_sort","sbp_code_unlocked",
-    "sbp_autoclaim_unlocked","sbp_autoclaim_on","sbp_autoclaim_delay","sbp_stats_total_opened","sbp_stats_opened_by_pack"];
+    "sbp_autoclaim_unlocked","sbp_autoclaim_on","sbp_autoclaim_delay","sbp_stats_total_opened","sbp_stats_opened_by_pack","sbp_unlocked_packs"];
 
   function slotSummary(slot){
     let owned = 0, opened = 0;
@@ -2611,6 +2548,7 @@ const LS_KEYS = {
   inventorySort:"sbp_inventory_sort", packInfoSort:"sbp_pack_info_sort", codeUnlocked:"sbp_code_unlocked",
   autoClaimUnlocked:"sbp_autoclaim_unlocked", autoClaimOn:"sbp_autoclaim_on", autoClaimDelay:"sbp_autoclaim_delay",
   statsTotalOpened:"sbp_stats_total_opened", statsOpenedByPack:"sbp_stats_opened_by_pack",
+  unlockedPacks:"sbp_unlocked_packs",
 };
 
 function loadJSON(key, fallback){
@@ -2902,7 +2840,89 @@ updateBadgeUI();
 
 /* ======================= PACK PICKER (home) ======================= */
 
-let currentHomePack = PACKS[Math.floor(Math.random()*PACKS.length)].id;
+/* ----- pack unlock rules ----- */
+// Wren is open from the start. Rarity rules count total copies owned, so
+// duplicates count (5 of the same Legendary + 5 others = 10). Characters that
+// are only fake-owned by the "everything" cheat never count.
+const PACK_RULES = {
+  "orin-pack":   { type:"opened", need:5 },
+  "mother-pack": { type:"rarity", rarity:"epic",      need:10 },
+  "iden-pack":   { type:"rarity", rarity:"legendary", need:10 },
+  "arva-pack":   { type:"rarity", rarity:"mythic",    need:1 },
+};
+let unlockedPacks = loadJSON(LS_KEYS.unlockedPacks, []);
+if(!Array.isArray(unlockedPacks)) unlockedPacks = [];
+
+function isTempGranted(id){ try{ return tempGrantedIds.has(id); }catch(e){ return false; } }
+
+function packProgress(packId){
+  const rule = PACK_RULES[packId];
+  if(!rule) return null;
+  let have = 0;
+  if(rule.type==="opened"){
+    have = statsTotalOpened;
+  } else {
+    CHARACTERS.forEach(c=>{
+      if(c.rarity===rule.rarity && !isTempGranted(c.id)) have += (inventory[c.id]||0);
+    });
+  }
+  have = Math.min(have, rule.need);
+  let text;
+  if(rule.type==="opened") text = `Open ${rule.need} packs`;
+  else {
+    const label = RARITIES[rule.rarity].label;
+    text = rule.need===1 ? `Get 1 ${label}` : `Get ${rule.need} ${label==="Legendary" ? "Legendaries" : label+"s"}`;
+  }
+  return { have, need:rule.need, text, done: have>=rule.need };
+}
+
+function isPackUnlocked(packId){
+  if(!PACK_RULES[packId]) return true;
+  if(unlockedPacks.includes(packId)) return true;
+  const pr = packProgress(packId);
+  if(pr && pr.done){
+    unlockedPacks.push(packId);
+    saveJSON(LS_KEYS.unlockedPacks, unlockedPacks);
+    return true;
+  }
+  return false;
+}
+
+function showUnlockToast(pack){
+  let host = document.getElementById("toastHost");
+  if(!host){
+    host = document.createElement("div");
+    host.id = "toastHost"; host.className = "toast-host";
+    document.body.appendChild(host);
+  }
+  const t = document.createElement("div");
+  t.className = "unlock-toast";
+  t.style.setProperty("--pc", pack.color);
+  t.innerHTML = `<span class="ut-icon">🔓</span><span class="ut-text"><b>${pack.name} unlocked!</b><small>Pick it from the pack menu</small></span>`;
+  host.appendChild(t);
+  setTimeout(()=>{ t.classList.add("out"); setTimeout(()=>t.remove(), 500); }, 4200);
+}
+
+// Looks for packs that just became available. Safe to call any time.
+function checkPackUnlocks(announce){
+  let changed = false;
+  PACKS.forEach(p=>{
+    const was = unlockedPacks.includes(p.id) || !PACK_RULES[p.id];
+    if(!was && isPackUnlocked(p.id)){
+      changed = true;
+      if(announce){ try{ Sound.fanfare(); }catch(e){} showUnlockToast(p); }
+    }
+  });
+  if(changed && typeof renderPackChooserList === "function"){
+    if(document.getElementById("packChooserModal").classList.contains("show")) renderPackChooserList();
+  }
+  return changed;
+}
+
+let currentHomePack = (function(){
+  const open = PACKS.filter(p=>isPackUnlocked(p.id));
+  return (open[Math.floor(Math.random()*open.length)] || PACKS[0]).id;
+})();
 
 function renderPackPicker(){
   const wrap = document.getElementById("packPicker");
@@ -2961,14 +2981,19 @@ function renderPackChooserList(){
   wrap.innerHTML = PACKS.map(p=>{
     const selected = p.id===currentHomePack;
     const count = CHARACTERS.filter(c=>c.packId===p.id).length;
-    return `<button class="pack-chooser-row${selected?" selected":""}" data-pack-id="${p.id}" style="--pc:${p.color}">
+    const unlocked = isPackUnlocked(p.id);
+    const pr = unlocked ? null : packProgress(p.id);
+    const sub = unlocked ? `${count} character${count===1?"":"s"}` : `🔒 ${pr.text} · ${pr.have}/${pr.need}`;
+    const bar = unlocked ? "" : `<span class="pack-chooser-bar"><i style="width:${Math.round(pr.have/pr.need*100)}%"></i></span>`;
+    return `<button class="pack-chooser-row${selected?" selected":""}${unlocked?"":" locked"}" data-pack-id="${p.id}" style="--pc:${p.color}">
       <span class="pack-chooser-thumb" data-chooser-thumb="${p.id}">
         <img alt="" decoding="async">
         <div class="fallback"></div>
       </span>
       <span class="pack-chooser-info">
         <span class="pack-chooser-name">${p.name}</span>
-        <span class="pack-chooser-count">${count} character${count===1?"":"s"}</span>
+        <span class="pack-chooser-count">${sub}</span>
+        ${bar}
       </span>
       <span class="pack-chooser-check">✓</span>
     </button>`;
@@ -2983,6 +3008,11 @@ function renderPackChooserList(){
   wrap.querySelectorAll(".pack-chooser-row").forEach(btn=>{
     btn.addEventListener("click", ()=>{
       const id = btn.dataset.packId;
+      if(!isPackUnlocked(id)){
+        Sound.honk(0);
+        btn.classList.remove("shake-lock"); void btn.offsetWidth; btn.classList.add("shake-lock");
+        return;
+      }
       if(id!==currentHomePack){
         currentHomePack = id;
         Sound.pillSelect();
@@ -3713,6 +3743,7 @@ function scheduleHeartbeats(chargeTime){
 }
 
 function startPackOpening(packId){
+  if(!isPackUnlocked(packId)) return;
   const pack = PACKS.find(p=>p.id===packId) || PACKS[0];
   statsTotalOpened++;
   Store.setItem(LS_KEYS.statsTotalOpened, String(statsTotalOpened));
@@ -3998,6 +4029,7 @@ function claimCharacter(){
   renderInventory();
   renderIndex();
   checkAutoClaimUnlock();
+  checkPackUnlocks(true);
 
   // Keep the loop going — reopen the same pack shortly after this claim,
   // as long as auto-claim is still switched on.
@@ -4250,6 +4282,7 @@ renderInventory();
 renderIndex();
 updateAutoClaimUI();
 checkAutoClaimUnlock();
+setTimeout(()=>checkPackUnlocks(true), 600);   // existing saves may already qualify
 
 }
 })();
