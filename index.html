@@ -1504,6 +1504,38 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
 @keyframes toastIn{ from{ opacity:0; transform:translateY(-20px) scale(.9); } to{ opacity:1; transform:none; } }
 .pack-chooser-row{ color:var(--text); }
 .pack-chooser-info{ display:flex; flex-direction:column; }
+
+/* ============================= PAGER + SLOTS (6) ============================= */
+.pager{ display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; margin:18px 0 22px; scroll-margin-top:90px; }
+.pager-btn{
+  min-width:40px; height:40px; padding:0 12px; border-radius:12px; font-weight:800; font-size:14px;
+  background:var(--surface); color:var(--text); border:1px solid var(--border);
+  transition:transform .18s cubic-bezier(.3,1.4,.6,1), background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.pager-btn:hover:not(:disabled){ background:var(--surface-2); border-color:var(--border-strong); transform:translateY(-2px); }
+.pager-btn:active:not(:disabled){ transform:scale(.94); }
+.pager-btn.active{ background:linear-gradient(120deg, var(--banana), var(--banana-deep)); color:#241a00; border-color:transparent; box-shadow:0 6px 16px rgba(255,210,63,.35); }
+.pager-btn:disabled{ opacity:.35; cursor:default; }
+.pager-arrow{ font-size:18px; }
+.pager-gap{ color:var(--text-muted); font-weight:800; padding:0 2px; }
+.slot-list{ max-height:min(66vh, 510px); overflow-y:auto; padding-right:4px; }
+.slot-row:nth-child(4) .slot-num{ background:linear-gradient(130deg, var(--slime), var(--slime-deep)); color:#0b2a07; box-shadow:0 6px 14px rgba(126,217,87,.35); }
+.slot-row:nth-child(5) .slot-num{ background:linear-gradient(130deg, var(--violet), var(--violet-deep)); color:#fff; box-shadow:0 6px 14px rgba(168,85,247,.35); }
+.slot-row:nth-child(6) .slot-num{ background:linear-gradient(130deg, #FF8A3D, #E8590C); color:#2a0e00; box-shadow:0 6px 14px rgba(255,138,61,.35); }
+
+/* ============================= PAGER (clean) + TOGGLE ============================= */
+.pager{ gap:8px; padding:6px; width:fit-content; margin:18px auto 22px; background:var(--surface); border:1px solid var(--border); border-radius:999px; }
+.pager-btn{ min-width:38px; height:38px; padding:0; border-radius:50%; }
+.pager-label{ padding:0 14px; font-size:13.5px; font-weight:700; color:var(--text-muted); white-space:nowrap; }
+.pager-label b{ color:var(--text); font-weight:800; }
+.page-toggle{
+  margin-left:auto; font-size:12.5px; font-weight:800; color:var(--text);
+  background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:8px 14px; white-space:nowrap;
+  transition:background .2s ease, border-color .2s ease, transform .18s cubic-bezier(.3,1.4,.6,1), color .2s ease;
+}
+.page-toggle:hover{ background:var(--surface-2); border-color:var(--border-strong); transform:translateY(-2px); }
+.page-toggle:active{ transform:scale(.95); }
+.page-toggle.off{ color:var(--text-muted); }
 </style>
 </head>
 <body>
@@ -1578,6 +1610,7 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
     <button class="tab-btn" data-view="code">Code</button>
   </nav>
   <div class="header-actions">
+    <button class="icon-btn" id="switchSlotBtn" title="Switch save slot" aria-label="Switch save slot">💾</button>
     <button class="icon-btn" id="glowToggle" title="Toggle pack glow" aria-label="Toggle pack card glow effect">✨</button>
     <button class="icon-btn" id="soundToggle" title="Toggle sound" aria-label="Toggle sound effects">🔊</button>
     <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle dark or light mode">🌙</button>
@@ -1634,6 +1667,7 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
   <section class="view" id="view-inventory">
     <div class="section-head">
       <h1>Inventory</h1>
+      <button class="page-toggle" data-page-toggle type="button"></button>
     </div>
     <div class="toolbar">
       <div class="toolbar-row">
@@ -1643,7 +1677,9 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
         </div>
       </div>
     </div>
+    <div class="pager" id="invPagerTop" style="display:none"></div>
     <div id="inventoryGrid" class="inventory-groups"></div>
+    <div class="pager" id="invPagerBottom" style="display:none"></div>
     <div class="odds-card">
       <h3>Drop rates</h3>
       <div class="odds-grid" id="oddsListInventory"></div>
@@ -1655,6 +1691,7 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
     <div class="section-head">
       <h1>Index</h1>
       <div class="index-progress" id="indexProgress"></div>
+      <button class="page-toggle" data-page-toggle type="button"></button>
     </div>
     <div class="toolbar">
       <div class="toolbar-row">
@@ -1681,7 +1718,9 @@ main{ max-width:1180px; margin:0 auto; padding:34px 22px 90px; }
       <div class="pill-row" id="filterRarityPills"></div>
 
     </div>
+    <div class="pager" id="indexPagerTop" style="display:none"></div>
     <div id="indexGrid" class="grid"></div>
+    <div class="pager" id="indexPagerBottom" style="display:none"></div>
     <div class="odds-card">
       <h3>Drop rates</h3>
       <div class="odds-grid" id="oddsListIndex"></div>
@@ -1930,7 +1969,7 @@ attachTilt(".pack-switcher-btn");
 
   /* ----- step 3: save slots ----- */
   const RESET_CODE = "OrinPicksHisEar929292";
-  const SLOT_COUNT = 3;
+  const SLOT_COUNT = 6;
   const slotScreen = document.getElementById("slotScreen");
   const slotCard   = document.getElementById("slotCard");
   const slotList   = document.getElementById("slotList");
@@ -2043,7 +2082,24 @@ attachTilt(".pack-switcher-btn");
     updateFullscreenFab();
   }
 
-  function grantAccess(){ showSlotScreen(); }
+  function grantAccess(){
+    try{ sessionStorage.setItem("sbp_verified", "1"); }catch(e){}
+    showSlotScreen();
+  }
+
+  // Swap slot: reload back to the slot picker. Already-verified tabs skip the codes.
+  document.getElementById("switchSlotBtn").addEventListener("click", ()=>{
+    Sound.click();
+    try{ sessionStorage.setItem("sbp_verified", "1"); }catch(e){}
+    location.reload();
+  });
+  let alreadyVerified = false;
+  try{ alreadyVerified = sessionStorage.getItem("sbp_verified") === "1"; }catch(e){}
+  if(alreadyVerified){
+    lockScreen.style.display = "none";
+    arrowScreen.style.display = "none";
+    showSlotScreen();
+  }
 
   function submitArrow(dir, btnEl){
     if(arrowScreen.style.display === "none") return;
@@ -2525,7 +2581,7 @@ const Sound = (function(){
 
 /* ======================= SAVE SLOTS ======================= */
 let ACTIVE_SLOT = 1;
-const GLOBAL_KEYS = new Set(["sbp_theme","sbp_pack_glow"]);   // look & feel is shared by every slot
+const GLOBAL_KEYS = new Set(["sbp_theme","sbp_pack_glow","sbp_pagination"]);   // look & feel is shared by every slot
 function slotKey(key, slot){
   if(GLOBAL_KEYS.has(key) || slot === 1) return key;          // slot 1 = the original save, untouched
   return key.replace(/^sbp_/, "sbp_s"+slot+"_");
@@ -2548,7 +2604,7 @@ const LS_KEYS = {
   inventorySort:"sbp_inventory_sort", packInfoSort:"sbp_pack_info_sort", codeUnlocked:"sbp_code_unlocked",
   autoClaimUnlocked:"sbp_autoclaim_unlocked", autoClaimOn:"sbp_autoclaim_on", autoClaimDelay:"sbp_autoclaim_delay",
   statsTotalOpened:"sbp_stats_total_opened", statsOpenedByPack:"sbp_stats_opened_by_pack",
-  unlockedPacks:"sbp_unlocked_packs",
+  unlockedPacks:"sbp_unlocked_packs", pagination:"sbp_pagination",
 };
 
 function loadJSON(key, fallback){
@@ -3150,6 +3206,60 @@ function sortCharList(list){
   return list.slice().sort((a,b)=> RARITIES[a.rarity].order - RARITIES[b.rarity].order || a.name.localeCompare(b.name));
 }
 
+/* ======================= PAGINATION ======================= */
+const PAGE_SIZE = 24;
+let paginationOn = Store.getItem(LS_KEYS.pagination) !== "off";   // on by default, shared by every slot
+function pageSize(){ return paginationOn ? PAGE_SIZE : Infinity; }
+let invPage = 1, indexPage = 1;
+let invSig = "", indexSig = "";
+
+function renderPager(ids, page, totalPages, onChange){
+  ids.forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(totalPages <= 1){ el.innerHTML = ""; el.style.display = "none"; return; }
+    el.style.display = "flex";
+    el.innerHTML = `
+      <button class="pager-btn pager-arrow" data-go="1" ${page<=1?"disabled":""} aria-label="First page">«</button>
+      <button class="pager-btn pager-arrow" data-go="${page-1}" ${page<=1?"disabled":""} aria-label="Previous page">‹</button>
+      <span class="pager-label">Page <b>${page}</b> of <b>${totalPages}</b></span>
+      <button class="pager-btn pager-arrow" data-go="${page+1}" ${page>=totalPages?"disabled":""} aria-label="Next page">›</button>
+      <button class="pager-btn pager-arrow" data-go="${totalPages}" ${page>=totalPages?"disabled":""} aria-label="Last page">»</button>`;
+    el.querySelectorAll(".pager-btn").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        const n = parseInt(b.dataset.go, 10);
+        if(!n || n===page || n<1 || n>totalPages) return;
+        Sound.click();
+        onChange(n);
+      });
+    });
+  });
+}
+function scrollToTopOfGrid(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+function updatePageToggleUI(){
+  document.querySelectorAll("[data-page-toggle]").forEach(b=>{
+    b.textContent = paginationOn ? "📄 Pages: On" : "📜 Pages: Off";
+    b.classList.toggle("off", !paginationOn);
+    b.title = paginationOn ? "Show everything on one long page" : "Split into pages for faster loading";
+  });
+}
+document.querySelectorAll("[data-page-toggle]").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    Sound.click();
+    paginationOn = !paginationOn;
+    Store.setItem(LS_KEYS.pagination, paginationOn ? "on" : "off");
+    invPage = 1; indexPage = 1;
+    updatePageToggleUI();
+    renderInventory();
+    renderIndex();
+  });
+});
+updatePageToggleUI();
+
 function renderInventory(){
   renderInvSortSeg();
   if(typeof renderHomeProgress === "function") renderHomeProgress();
@@ -3161,6 +3271,7 @@ function renderInventory(){
       <div class="big">📦</div>
       <div>No characters yet — open your first pack!</div>
     </div>`;
+    renderPager(["invPagerTop","invPagerBottom"], 1, 1, ()=>{});
     return;
   }
 
@@ -3175,7 +3286,22 @@ function renderInventory(){
     }))
     .filter(g=>g.chars.length>0);
 
-  grid.innerHTML = groups.map(g=>`
+  // One page = PAGE_SIZE tiles, flowing across pack groups in order.
+  const flat = [];
+  groups.forEach(g=>g.chars.forEach(c=>flat.push({g, c})));
+  const sig = currentInventorySort;
+  if(sig !== invSig){ invSig = sig; invPage = 1; }
+  const invPages = Math.max(1, Math.ceil(flat.length / pageSize()));
+  if(invPage > invPages) invPage = invPages;
+  const slice = flat.slice((invPage-1)*pageSize(), invPage*pageSize());
+  const fullGroups = groups;
+  groups.forEach(g=>{ g.shown = slice.filter(x=>x.g===g).map(x=>x.c); });
+  const pageGroups = groups.filter(g=>g.shown.length>0);
+  renderPager(["invPagerTop","invPagerBottom"], invPage, invPages, (n)=>{
+    invPage = n; renderInventory(); scrollToTopOfGrid("invPagerTop");
+  });
+
+  grid.innerHTML = pageGroups.map(g=>`
     <div class="inv-group" data-pack-group="${g.pack.id}">
       <div class="inv-group-head">
         <h2>${g.pack.name}</h2>
@@ -3185,9 +3311,9 @@ function renderInventory(){
     </div>
   `).join("");
 
-  groups.forEach(g=>{
+  pageGroups.forEach(g=>{
     const gridEl = grid.querySelector(`[data-inv-grid="${g.pack.id}"]`);
-    gridEl.innerHTML = g.chars.map((c,i)=>{
+    gridEl.innerHTML = g.shown.map((c,i)=>{
       const r = RARITIES[c.rarity];
       return `<div class="char-tile clickable rarity-${c.rarity}"${tileDelay(i)} data-id="${c.id}">
         <div class="num-tag">${formatNum(c.num)}</div>
@@ -3201,7 +3327,7 @@ function renderInventory(){
       </div>`;
     }).join("");
 
-    g.chars.forEach(c=>{
+    g.shown.forEach(c=>{
       const container = gridEl.querySelector(`[data-visual="${c.id}"]`);
       wireVisual(container, c);
     });
@@ -3469,8 +3595,19 @@ function renderIndex(){
   const grid = document.getElementById("indexGrid");
   if(list.length===0){
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="big">🔍</div><div>Nothing matches these filters.</div></div>`;
+    renderPager(["indexPagerTop","indexPagerBottom"], 1, 1, ()=>{});
     return;
   }
+
+  const sigNow = [currentPackFilter, currentRarityFilter, currentSort, currentOwnership, currentSearch].join("|");
+  if(sigNow !== indexSig){ indexSig = sigNow; indexPage = 1; }
+  const indexPages = Math.max(1, Math.ceil(list.length / pageSize()));
+  if(indexPage > indexPages) indexPage = indexPages;
+  const fullList = list;
+  list = list.slice((indexPage-1)*pageSize(), indexPage*pageSize());
+  renderPager(["indexPagerTop","indexPagerBottom"], indexPage, indexPages, (n)=>{
+    indexPage = n; renderIndex(); scrollToTopOfGrid("indexPagerTop");
+  });
 
   grid.innerHTML = list.map((c,i)=>{
     const owned = (inventory[c.id]||0) > 0;
@@ -3500,7 +3637,7 @@ function renderIndex(){
     if(container) wireVisual(container, c);
   });
 
-  const ownedList = list.filter(c=>(inventory[c.id]||0)>0);
+  const ownedList = fullList.filter(c=>(inventory[c.id]||0)>0);
   grid.querySelectorAll(".char-tile:not(.locked)").forEach(tile=>{
     tile.addEventListener("click", ()=>{ Sound.click(); openPreview(tile.dataset.id, ownedList); });
   });
@@ -4144,6 +4281,7 @@ const CODES = {
   "JJJUicE9898678NNNKKKLLL": "grant-everything",
   "FishFingerPiss9900": "unlock-autoclaim",
   "555Ch100": "mythic-next",
+  "EverythingForeverIsMine2026": "grant-permanent",
 };
 
 const codeGate = document.getElementById("codeGate");
@@ -4189,6 +4327,8 @@ function trySubmitCode(){
       activateEverythingCheat();
     } else if(kind==="unlock-autoclaim"){
       unlockAutoClaim();
+    } else if(kind==="grant-permanent"){
+      grantAllPermanently();
     } else if(kind==="mythic-next"){
       mythicNext = true;
       showCodeToast("Next pack is a guaranteed Mythic!", "🌟");
@@ -4232,6 +4372,21 @@ let tempGrantedIds = new Set(); // ids fake-owned by the cheat, not really owned
 let cheatExpireTimer = null;
 let cheatCountdownTimer = null;
 let cheatEndsAt = 0;
+
+// Permanently adds every character you don't already have (1 copy each) and saves it.
+function grantAllPermanently(){
+  CHARACTERS.forEach(c=>{
+    if(typeof tempGrantedIds !== "undefined") tempGrantedIds.delete(c.id);   // no longer just a temporary grant
+    if(!(inventory[c.id] > 0)) inventory[c.id] = 1;
+  });
+  persistInventory();
+  renderInventory();
+  renderIndex();
+  updateBadgeUI();
+  checkAutoClaimUnlock();
+  checkPackUnlocks(true);
+  showCodeToast("Every character added to this slot!", "🎁");
+}
 
 function activateEverythingCheat(){
   if(!cheatActive){
