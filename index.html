@@ -4441,6 +4441,7 @@ const CODES = {
   "FishFingerPiss9900": "unlock-autoclaim",
   "555Ch100": "mythic-next",
   "EverythingForeverIsMine2026": "grant-permanent",
+  "OrinDrinksSnotMilk5454/1": "unlock-all-packs",
 };
 
 const codeGate = document.getElementById("codeGate");
@@ -4488,6 +4489,11 @@ function trySubmitCode(){
       unlockAutoClaim();
     } else if(kind==="grant-permanent"){
       grantAllPermanently();
+    } else if(kind==="unlock-all-packs"){
+      PACKS.forEach(pk=>{ if(!unlockedPacks.includes(pk.id)) unlockedPacks.push(pk.id); });
+      saveJSON(LS_KEYS.unlockedPacks, unlockedPacks);
+      if(typeof renderPackChooserList === "function") renderPackChooserList();
+      showCodeToast("All packs unlocked!", "🔓");
     } else if(kind==="mythic-next"){
       mythicNext = true;
       showCodeToast("Next pack is a guaranteed Mythic!", "🌟");
