@@ -2311,6 +2311,7 @@ const PACKS = [
   { id:"mother-pack", name:"Mother Pack", color:"#22C55E", color2:"#15803D" },
   { id:"iden-pack", name:"Iden Pack", color:"#3B82F6", color2:"#1D4ED8" },
   { id:"arva-pack", name:"Arva Pack", color:"#FF69B4", color2:"#D6428F" },
+  { id:"poppa-pack", name:"Poppa Pack", color:"#F8FAFC", color2:"#CBD5E1" },
 ];
 
 // Add new characters here later; everything else adapts automatically.
@@ -2549,6 +2550,21 @@ const CHARACTERS = [
   { id:"fly-arva",           name:"Fly Arva",           rarity:"uncommon", packId:"arva-pack", image:"FlyArva.jpg",        num:42 },
   { id:"black-jumper-arva",  name:"Black Jumper Arva",  rarity:"common",   packId:"arva-pack", image:"BlackJumperArva.jpg",num:43 },
   { id:"glasses-arva",       name:"Glasses Arva",       rarity:"common",   packId:"arva-pack", image:"GlassesArva.jpg",    num:44 },
+  { id:"poppa", name:"Poppa", rarity:"common", packId:"poppa-pack", image:"Poppa.jpg", num:1 },
+  { id:"top-hat-poppa", name:"Top Hat Poppa", rarity:"common", packId:"poppa-pack", image:"TopHatPoppa.jpg", num:2 },
+  { id:"bald-poppa", name:"Bald Poppa", rarity:"uncommon", packId:"poppa-pack", image:"BaldPoppa.jpg", num:3 },
+  { id:"noseless-poppa", name:"Noseless Poppa", rarity:"common", packId:"poppa-pack", image:"NoselessPoppa.jpg", num:4 },
+  { id:"cool-poppa", name:"Cool Poppa", rarity:"common", packId:"poppa-pack", image:"CoolPoppa.jpg", num:5 },
+  { id:"small-forehead-poppa", name:"Small Forehead Poppa", rarity:"common", packId:"poppa-pack", image:"SmallForeheadPoppa.jpg", num:6 },
+  { id:"e-girl-poppa", name:"E-Girl Poppa", rarity:"common", packId:"poppa-pack", image:"E-GirlPoppa.jpg", num:7 },
+  { id:"grand-canyon-poppa", name:"Grand Canyon Poppa", rarity:"common", packId:"poppa-pack", image:"GrandCanyonPoppa.jpg", num:8 },
+  { id:"butcher-poppa", name:"Butcher Poppa", rarity:"uncommon", packId:"poppa-pack", image:"ButcherPoppa.jpg", num:9 },
+  { id:"soldier-poppa", name:"Soldier Poppa", rarity:"uncommon", packId:"poppa-pack", image:"SoldierPoppa.jpg", num:10 },
+  { id:"green-hoodie-poppa", name:"Green Hoodie Poppa", rarity:"common", packId:"poppa-pack", image:"GreenHoodiePoppa.jpg", num:11 },
+  { id:"lightning-hair-poppa", name:"Lightning Hair Poppa", rarity:"uncommon", packId:"poppa-pack", image:"LightningHairPoppa.jpg", num:12 },
+  { id:"teacher-poppa", name:"Teacher Poppa", rarity:"uncommon", packId:"poppa-pack", image:"TeacherPoppa.jpg", num:13 },
+  { id:"water-poppa", name:"Water Poppa", rarity:"rare", packId:"poppa-pack", image:"WaterPoppa.jpg", num:14 },
+  { id:"sailor-poppa", name:"Sailor Poppa", rarity:"uncommon", packId:"poppa-pack", image:"SailorPoppa.jpg", num:15 },
 ];
 
 const RARITY_ORDER = Object.keys(RARITIES).sort((a,b)=>RARITIES[a].order-RARITIES[b].order);
@@ -2776,7 +2792,7 @@ function applyOwnAll(){
 // upgraded automatically, so they pick up everything added since.
 (function migrateOldOwnAll(){
   if(ownAll) return;
-  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden"]);
+  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
   const legacy = CHARACTERS.filter(c=>!NEWEST.has(c.id));
   if(legacy.length && legacy.every(c=>inventory[c.id] > 0)){
     ownAll = true;
@@ -3047,6 +3063,7 @@ const PACK_RULES = {
   "mother-pack": { type:"rarity", rarity:"epic",      need:10 },
   "iden-pack":   { type:"rarity", rarity:"legendary", need:10 },
   "arva-pack":   { type:"rarity", rarity:"mythic",    need:1 },
+  "poppa-pack":  { type:"rarity", rarity:"legendary", need:25 },
 };
 let unlockedPacks = loadJSON(LS_KEYS.unlockedPacks, []);
 if(!Array.isArray(unlockedPacks)) unlockedPacks = [];
