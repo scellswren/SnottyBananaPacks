@@ -2462,6 +2462,9 @@ const CHARACTERS = [
   { id:"minecraft-mother",   name:"Minecraft Mother",   rarity:"legendary",packId:"mother-pack", image:"MinecraftMother.jpg",  num:38 },
   { id:"buddha-mother",      name:"Buddha Mother",      rarity:"bumhole",  packId:"mother-pack", image:"BuddhaMother.jpg",     num:39 },
   { id:"pink-hair-mother",   name:"Pink Hair Mother",   rarity:"common",   packId:"mother-pack", image:"PinkHairMother.jpg",   num:40 },
+  { id:"no-glasses-mother", name:"No Glasses Mother", rarity:"common", packId:"mother-pack", image:"NoGlassesMother.jpg", num:41 },
+  { id:"gap-mother", name:"Gap Mother", rarity:"common", packId:"mother-pack", image:"GapMother.jpg", num:42 },
+  { id:"inverted-mother", name:"Inverted Mother", rarity:"epic", packId:"mother-pack", image:"InvertedMother.jpg", num:43 },
 
   { id:"iden",               name:"Iden",               rarity:"common",   packId:"iden-pack", image:"Iden.jpg",           num:1 },
   { id:"bald-iden",          name:"Bald Iden",          rarity:"uncommon", packId:"iden-pack", image:"BaldIden.jpg",       num:2 },
@@ -2821,7 +2824,7 @@ function applyOwnAll(){
 // upgraded automatically, so they pick up everything added since.
 (function migrateOldOwnAll(){
   if(ownAll) return;
-  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","ride-on-lawn-mower-poppa","minecraft-poppa","poppa-einstein","poppa-the-picker","blimp-poppa","sock-on-nose-poppa","farmer-poppa","detective-poppa","paknsave-poppa","tui-poppa","omega-hair-poppa","black-poppa","jedi-poppa","speedo-poppa","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
+  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","no-glasses-mother","gap-mother","inverted-mother","ride-on-lawn-mower-poppa","minecraft-poppa","poppa-einstein","poppa-the-picker","blimp-poppa","sock-on-nose-poppa","farmer-poppa","detective-poppa","paknsave-poppa","tui-poppa","omega-hair-poppa","black-poppa","jedi-poppa","speedo-poppa","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
   const legacy = CHARACTERS.filter(c=>!NEWEST.has(c.id));
   if(legacy.length && legacy.every(c=>inventory[c.id] > 0)){
     ownAll = true;
