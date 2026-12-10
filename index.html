@@ -1786,6 +1786,10 @@ body:has(.opening-overlay.show) .cursor-glow,body:has(.opening-overlay.show) .bg
     </div>
     <div class="toolbar">
       <div class="toolbar-row">
+        <div class="index-search-wrap">
+          <input type="text" id="invSearch" class="index-search" placeholder="Search your characters..." autocomplete="off">
+          <button class="index-search-clear" id="invSearchClear" type="button" aria-label="Clear search" style="display:none">✕</button>
+        </div>
         <div class="toolbar-group">
           <span class="inv-sort-label">Sort each pack by</span>
           <div class="sort-seg" id="invSortSeg"></div>
@@ -2576,6 +2580,20 @@ const CHARACTERS = [
   { id:"easter-bunny-poppa", name:"Easter Bunny Poppa", rarity:"rare", packId:"poppa-pack", image:"EasterBunnyPoppa.jpg", num:24 },
   { id:"korean-poppa", name:"Korean Poppa", rarity:"rare", packId:"poppa-pack", image:"KoreanPoppa.jpg", num:25 },
   { id:"young-poppa", name:"Young Poppa", rarity:"rare", packId:"poppa-pack", image:"YoungPoppa.jpg", num:26 },
+  { id:"ride-on-lawn-mower-poppa", name:"Ride-On Lawn Mower Poppa", rarity:"legendary", packId:"poppa-pack", image:"Ride-OnLawnMowerPoppa.jpg", num:27 },
+  { id:"minecraft-poppa", name:"Minecraft Poppa", rarity:"legendary", packId:"poppa-pack", image:"MinecraftPoppa.jpg", num:28 },
+  { id:"poppa-einstein", name:"Poppa Einstein", rarity:"mythic", packId:"poppa-pack", image:"PoppaEinstein.jpg", num:29 },
+  { id:"poppa-the-picker", name:"Poppa The Picker", rarity:"bumhole", packId:"poppa-pack", image:"PoppaThePicker.jpg", num:30 },
+  { id:"blimp-poppa", name:"Blimp Poppa", rarity:"mythic", packId:"poppa-pack", image:"BlimpPoppa.jpg", num:31 },
+  { id:"sock-on-nose-poppa", name:"Sock On Nose Poppa", rarity:"uncommon", packId:"poppa-pack", image:"SockOnNosePoppa.jpg", num:32 },
+  { id:"farmer-poppa", name:"Farmer Poppa", rarity:"common", packId:"poppa-pack", image:"FarmerPoppa.jpg", num:33 },
+  { id:"detective-poppa", name:"Detective Poppa", rarity:"uncommon", packId:"poppa-pack", image:"DetectivePoppa.jpg", num:34 },
+  { id:"paknsave-poppa", name:"Pak'nSave Poppa", rarity:"uncommon", packId:"poppa-pack", image:"Pak'nSavePoppa.jpg", num:35 },
+  { id:"tui-poppa", name:"Tui Poppa", rarity:"epic", packId:"poppa-pack", image:"TuiPoppa.jpg", num:36 },
+  { id:"omega-hair-poppa", name:"Omega Hair Poppa", rarity:"rare", packId:"poppa-pack", image:"OmegaHairPoppa.jpg", num:37 },
+  { id:"black-poppa", name:"Black Poppa", rarity:"rare", packId:"poppa-pack", image:"BlackPoppa.jpg", num:38 },
+  { id:"jedi-poppa", name:"Jedi Poppa", rarity:"epic", packId:"poppa-pack", image:"JediPoppa.jpg", num:39 },
+  { id:"speedo-poppa", name:"Speedo Poppa", rarity:"legendary", packId:"poppa-pack", image:"SpeedoPoppa.jpg", num:40 },
 ];
 
 const RARITY_ORDER = Object.keys(RARITIES).sort((a,b)=>RARITIES[a].order-RARITIES[b].order);
@@ -2803,7 +2821,7 @@ function applyOwnAll(){
 // upgraded automatically, so they pick up everything added since.
 (function migrateOldOwnAll(){
   if(ownAll) return;
-  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
+  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","ride-on-lawn-mower-poppa","minecraft-poppa","poppa-einstein","poppa-the-picker","blimp-poppa","sock-on-nose-poppa","farmer-poppa","detective-poppa","paknsave-poppa","tui-poppa","omega-hair-poppa","black-poppa","jedi-poppa","speedo-poppa","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
   const legacy = CHARACTERS.filter(c=>!NEWEST.has(c.id));
   if(legacy.length && legacy.every(c=>inventory[c.id] > 0)){
     ownAll = true;
@@ -3430,6 +3448,7 @@ document.querySelectorAll("[data-page-toggle]").forEach(b=>{
 });
 updatePageToggleUI();
 
+let invSearch = "";
 function renderInventory(){
   renderInvSortSeg();
   if(typeof renderHomeProgress === "function") renderHomeProgress();
@@ -3445,7 +3464,11 @@ function renderInventory(){
     return;
   }
 
-  const ownedChars = ownedIds.map(id=>charById(id)).filter(Boolean);
+  const ownedChars = ownedIds.map(id=>charById(id)).filter(Boolean).filter(c=>{
+    if(!invSearch) return true;
+    const pk = PACKS.find(p=>p.id===c.packId);
+    return (c.name+" "+formatNum(c.num)+" "+c.rarity+" "+(pk?pk.name:"")).toLowerCase().includes(invSearch);
+  });
 
   // Group owned characters by their pack, in PACKS order; skip packs with nothing owned.
   const groups = PACKS
@@ -3455,6 +3478,12 @@ function renderInventory(){
       total: CHARACTERS.filter(c=>c.packId===pack.id).length,
     }))
     .filter(g=>g.chars.length>0);
+
+  if(groups.length===0){
+    grid.innerHTML = `<div class="empty-state"><div class="big">🔍</div><div>No characters match your search.</div></div>`;
+    renderPager(["invPagerTop","invPagerBottom"], 1, 1, ()=>{});
+    return;
+  }
 
   // Pages ON = one pack per page (page 1 = first pack you own, and so on). Pages OFF = everything on one page.
   const sig = currentInventorySort;
@@ -4695,6 +4724,11 @@ claimBtn.addEventListener("click",()=>{
 // sparkles drifting around the packs on Home
 setInterval(()=>{const st=document.querySelector("#view-home.active .home-stage");if(!st||document.hidden)return;
   const d=document.createElement("i");d.className="gp-twinkle";d.style.left=Math.random()*100+"%";d.style.top=(10+Math.random()*80)+"%";d.style.setProperty("--tw",(.6+Math.random()*1.2)+"s");st.appendChild(d);setTimeout(()=>d.remove(),2000);},800);
+
+// Inventory search
+{const inp=document.getElementById("invSearch"),clr=document.getElementById("invSearchClear");
+ inp.addEventListener("input",()=>{invSearch=inp.value.trim().toLowerCase();invPage=1;clr.style.display=invSearch?"flex":"none";renderInventory();});
+ clr.addEventListener("click",()=>{inp.value="";invSearch="";invPage=1;clr.style.display="none";renderInventory();inp.focus();});}
 }
 /* ===== CONTROLLER SUPPORT (Xbox / PlayStation / Switch / generic) + EXTRA JUICE ===== */
 (function(){
