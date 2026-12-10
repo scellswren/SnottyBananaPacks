@@ -2565,6 +2565,17 @@ const CHARACTERS = [
   { id:"teacher-poppa", name:"Teacher Poppa", rarity:"uncommon", packId:"poppa-pack", image:"TeacherPoppa.jpg", num:13 },
   { id:"water-poppa", name:"Water Poppa", rarity:"rare", packId:"poppa-pack", image:"WaterPoppa.jpg", num:14 },
   { id:"sailor-poppa", name:"Sailor Poppa", rarity:"uncommon", packId:"poppa-pack", image:"SailorPoppa.jpg", num:15 },
+  { id:"freezing-poppa", name:"Freezing Poppa", rarity:"epic", packId:"poppa-pack", image:"FreezingPoppa.jpg", num:16 },
+  { id:"potato-sack-poppa", name:"Potato Sack Poppa", rarity:"rare", packId:"poppa-pack", image:"PotatoSackPoppa.jpg", num:17 },
+  { id:"beer-poppa", name:"Beer Poppa", rarity:"uncommon", packId:"poppa-pack", image:"BeerPoppa.jpg", num:18 },
+  { id:"happy-poppa", name:"Happy Poppa", rarity:"common", packId:"poppa-pack", image:"HappyPoppa.jpg", num:19 },
+  { id:"scared-poppa", name:"Scared Poppa", rarity:"common", packId:"poppa-pack", image:"ScaredPoppa.jpg", num:20 },
+  { id:"poppa-the-digger", name:"Poppa The Digger", rarity:"legendary", packId:"poppa-pack", image:"PoppaTheDigger.jpg", num:21 },
+  { id:"playdough-poppa", name:"Playdough Poppa", rarity:"epic", packId:"poppa-pack", image:"PlaydoughPoppa.jpg", num:22 },
+  { id:"bathtub-poppa", name:"Bathtub Poppa", rarity:"epic", packId:"poppa-pack", image:"BathtubPoppa.jpg", num:23 },
+  { id:"easter-bunny-poppa", name:"Easter Bunny Poppa", rarity:"rare", packId:"poppa-pack", image:"EasterBunnyPoppa.jpg", num:24 },
+  { id:"korean-poppa", name:"Korean Poppa", rarity:"rare", packId:"poppa-pack", image:"KoreanPoppa.jpg", num:25 },
+  { id:"young-poppa", name:"Young Poppa", rarity:"rare", packId:"poppa-pack", image:"YoungPoppa.jpg", num:26 },
 ];
 
 const RARITY_ORDER = Object.keys(RARITIES).sort((a,b)=>RARITIES[a].order-RARITIES[b].order);
@@ -2792,7 +2803,7 @@ function applyOwnAll(){
 // upgraded automatically, so they pick up everything added since.
 (function migrateOldOwnAll(){
   if(ownAll) return;
-  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
+  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
   const legacy = CHARACTERS.filter(c=>!NEWEST.has(c.id));
   if(legacy.length && legacy.every(c=>inventory[c.id] > 0)){
     ownAll = true;
