@@ -1651,6 +1651,24 @@ main,.app-header,.preview-card,.lock-card,.reveal-card,.opening-pack,#gpOsk,.ful
 .reveal-card h2,.cname,#previewName,#packInfoTitle{word-break:normal;overflow-wrap:break-word;hyphens:none;text-wrap:balance}
 @keyframes letterPop{from{opacity:0;transform:translateY(-28px) scale(1.8) rotate(-10deg)}to{opacity:1;transform:none}}
 body:has(.opening-overlay.show) .cursor-glow,body:has(.opening-overlay.show) .bg-fx{display:none}
+/* ===== BADGES ===== */
+.badge-summary{display:flex;align-items:center;gap:14px;margin:0 0 18px;flex-wrap:wrap}
+.badge-summary .mini-bar{flex:1;min-width:140px;height:12px}
+.badge-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.badge-chip{padding:7px 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:700 13px var(--font-body);cursor:pointer;transition:transform .2s cubic-bezier(.3,1.7,.5,1)}
+.badge-chip.on{background:var(--violet);color:#fff;transform:scale(1.06)}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.badge-card{position:relative;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--border-strong);display:flex;flex-direction:column;gap:8px;opacity:.82;animation:tileIn .5s both}
+.badge-card.earned{opacity:1;border-color:var(--banana);box-shadow:0 0 0 1px var(--banana),0 8px 28px rgba(255,210,63,.25);background:linear-gradient(160deg,var(--surface),rgba(255,210,63,.1))}
+.badge-top{display:flex;align-items:center;gap:12px}
+.badge-icon{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--surface-2);filter:grayscale(1)}
+.badge-card.earned .badge-icon{filter:none;background:linear-gradient(135deg,var(--banana),#ff9d3d)}
+.badge-name{font-weight:800;font-size:15px;line-height:1.2}
+.badge-desc{font-size:13px;opacity:.75}
+.badge-diff{align-self:flex-start;padding:3px 10px;border-radius:999px;font:800 11px var(--font-body);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--dc,#666)}
+.badge-prog{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.badge-prog .mini-bar{flex:1}
+.badge-check{position:absolute;top:10px;right:12px;font-size:20px}
 </style>
 </head>
 <body>
@@ -1722,6 +1740,7 @@ body:has(.opening-overlay.show) .cursor-glow,body:has(.opening-overlay.show) .bg
     <button class="tab-btn" data-view="inventory">Inventory<span class="badge" id="invBadge" style="display:none">0</span></button>
     <button class="tab-btn" data-view="index">Index</button>
     <button class="tab-btn" data-view="stats">Stats</button>
+    <button class="tab-btn" data-view="badges">Badges</button>
     <button class="tab-btn" data-view="code">Code</button>
   </nav>
   <div class="header-actions">
@@ -1860,6 +1879,12 @@ body:has(.opening-overlay.show) .cursor-glow,body:has(.opening-overlay.show) .bg
       <h3>Packs opened</h3>
       <div class="odds-grid" id="statsPackGrid"></div>
     </div>
+  </section>
+
+  <!-- BADGES -->
+  <section class="view" id="view-badges">
+    <div class="section-head"><h1>Badges</h1></div>
+    <div id="badgesBody"></div>
   </section>
 
   <!-- CODE -->
@@ -3355,7 +3380,6 @@ function renderStats(){
   const completionPct= totalChars ? Math.round(ownedUnique/totalChars*100) : 0;
 
   document.getElementById("statsSummaryGrid").innerHTML = `
-    <div class="stat-tile tilt-card"><div class="stat-value">${statsTotalOpened}</div><div class="stat-label">Packs opened</div></div>
     <div class="stat-tile tilt-card"><div class="stat-value">${totalCopies}</div><div class="stat-label">Cards claimed</div></div>
     <div class="stat-tile tilt-card"><div class="stat-value">${ownedUnique}/${totalChars}</div><div class="stat-label">Unique collected</div></div>
     <div class="stat-tile tilt-card"><div class="stat-value">${completionPct}%</div><div class="stat-label">Completion</div></div>
@@ -4760,6 +4784,85 @@ setInterval(()=>{const st=document.querySelector("#view-home.active .home-stage"
 {const inp=document.getElementById("invSearch"),clr=document.getElementById("invSearchClear");
  inp.addEventListener("input",()=>{invSearch=inp.value.trim().toLowerCase();invPage=1;clr.style.display=invSearch?"flex":"none";renderInventory();});
  clr.addEventListener("click",()=>{inp.value="";invSearch="";invPage=1;clr.style.display="none";renderInventory();inp.focus();});}
+
+/* ===== BADGES ===== */
+const DIFFS=[["Super Easy","#22c55e",10],["Easy","#84cc16",50],["Medium","#eab308",200],["Hard","#f97316",1000],["Super Hard","#ef4444",5000],["Impossible","#a855f7",50000],["Left Testicle","#be185d",Infinity]];
+const RICON={common:"⚪",uncommon:"🟢",rare:"🔵",epic:"🟣",legendary:"🟡",mythic:"🔴",bumhole:"🍑"};
+const PICON={"orin-pack":"🟠","mother-pack":"💚","iden-pack":"💙","arva-pack":"🩷","poppa-pack":"🤍","wren-pack":"💜"};
+const frac=r=>RARITIES[r].weight/100;
+const plural=r=>r==="legendary"?"Legendaries":RARITIES[r].label+"s";
+const harm=n=>Math.log(Math.max(n,1))+1;
+const BADGES=[];
+const bOwned=c=>inventory[c.id]>0&&!isTempGranted(c.id);
+const byR=r=>CHARACTERS.filter(c=>c.rarity===r);
+function addB(id,icon,name,desc,E,check){BADGES.push({id,icon,name,desc,diff:DIFFS.find(d=>E<=d[2]),check});}
+RARITY_ORDER.forEach(r=>{
+  const pool=byR(r),T=pool.length,L=RARITIES[r].label,P=plural(r),ic=RICON[r];
+  // different characters of a rarity
+  ({legendary:[1,10,25],mythic:[1,5]}[r]||[1,3,5,10,25,50]).filter(n=>n<=T&&(r!=="bumhole")).forEach(n=>{
+    if(n===1&&(r==="common"||r==="uncommon"||r==="rare")) return;
+    addB("d-"+r+n,ic,n===1?`First ${L}`:`${n} Different ${P}`,n===1?`Own at least 1 ${L} character`:`Own ${n} different ${L} characters`,n/frac(r)*(n>1?harm(n)*.6:1),()=>pool.filter(bOwned).length>=n);
+  });
+  // total copies of a rarity (duplicates count)
+  [3,5,10,25].filter(n=>["legendary","mythic"].includes(r)).forEach(n=>{
+    if(n===5&&r==="mythic"||n===25&&r==="mythic"||n===3&&r==="legendary"||n===10&&r==="legendary"||n===25&&r==="legendary") return;
+    addB("c-"+r+n,ic,`${n} ${P}`,`Collect ${n} ${L} cards in total (duplicates count)`,n/frac(r),()=>pool.reduce((s,c)=>s+(isTempGranted(c.id)?0:(inventory[c.id]||0)),0)>=n);
+  });
+  // every character of a rarity
+  addB("all-"+r,ic,`All the ${P}`,`Own every ${L} character in the game (${T})`,T/frac(r)*harm(T),()=>pool.every(bOwned));
+});
+addB("d-bumhole1","🍑","First Bumhole","Own a Bumhole character",1/frac("bumhole"),()=>byR("bumhole").some(bOwned));
+addB("d-bumhole3","🍑","3 Different Bumholes","Own 3 different Bumhole characters",3/frac("bumhole")*2,()=>byR("bumhole").filter(bOwned).length>=3);
+PACKS.forEach(pk=>{
+  const ch=CHARACTERS.filter(c=>c.packId===pk.id),rule=PACK_RULES[pk.id],ic=PICON[pk.id]||"📦",short=pk.name.replace(" Pack","");
+  if(rule){
+    const E=rule.type==="rarity"?rule.need/frac(rule.rarity):rule.need*1.2;
+    addB("u-"+pk.id,ic,`Unlock the ${pk.name}`,`Unlock the ${pk.name}`,E,()=>unlockedPacks.includes(pk.id)||packProgress(pk.id).done);
+  }
+  const E=(list)=>Math.max(...RARITY_ORDER.map(r=>{const n=list.filter(c=>c.rarity===r).length;return n?n/frac(r)*harm(n):0;}));
+  const nb=ch.filter(c=>c.rarity!=="bumhole");
+  addB("p-"+pk.id,ic,`${short} Collector`,`Own everything in the ${pk.name} (not including Bumholes)`,E(nb),()=>nb.every(bOwned));
+  if(nb.length<ch.length) addB("pb-"+pk.id,ic,`${short} Completionist`,`Own everything in the ${pk.name}, Bumholes too`,E(ch),()=>ch.every(bOwned));
+});
+addB("all-packs","🌈","Collector of Everything","Own every character in the game, Bumholes included",E_ALL(),()=>CHARACTERS.every(bOwned));
+function E_ALL(){return Math.max(...RARITY_ORDER.map(r=>{const n=byR(r).length;return n?n/frac(r)*harm(n):0;}));}
+BADGES.forEach(b=>{b.diffIdx=DIFFS.indexOf(b.diff);});
+BADGES.sort((a,b)=>a.diffIdx-b.diffIdx);
+
+let badgesEarned=new Set(loadJSON("sbp_badges",[])),badgeFilter="all";
+function checkBadges(announce){
+  let n=0;
+  BADGES.forEach(b=>{ if(!badgesEarned.has(b.id)){ let ok=false; try{ok=b.check();}catch(e){} if(ok){badgesEarned.add(b.id);n++; if(announce)setTimeout(()=>{try{showCodeToast("Badge earned: "+b.name,"🏅");Sound.claim();}catch(e){}},400*n);} } });
+  if(n) saveJSON("sbp_badges",[...badgesEarned]);
+  return n;
+}
+function badgeProgress(b){ // rough "x / y" for the progress bar
+  const m=b.id.match(/^d-([a-z]+?)(\d+)$/); if(m&&m[1]!=="bumhole"||m&&m[1]==="bumhole"){const pool=byR(m[1]);return[pool.filter(bOwned).length,+m[2]];}
+  const c=b.id.match(/^c-([a-z]+?)(\d+)$/); if(c){return[byR(c[1]).reduce((s,x)=>s+(isTempGranted(x.id)?0:(inventory[x.id]||0)),0),+c[2]];}
+  const a=b.id.match(/^all-([a-z]+)$/); if(a&&RARITIES[a[1]]){const p=byR(a[1]);return[p.filter(bOwned).length,p.length];}
+  if(b.id==="all-packs")return[CHARACTERS.filter(bOwned).length,CHARACTERS.length];
+  const p=b.id.match(/^(p|pb)-(.+)$/); if(p){let l=CHARACTERS.filter(x=>x.packId===p[2]);if(p[1]==="p")l=l.filter(x=>x.rarity!=="bumhole");return[l.filter(bOwned).length,l.length];}
+  const u=b.id.match(/^u-(.+)$/); if(u){const r=packProgress(u[1]);return[r.have,r.need];}
+  return null;
+}
+function renderBadges(){
+  checkBadges(false);
+  const done=BADGES.filter(b=>badgesEarned.has(b.id)).length;
+  const chips=["all",...DIFFS.map(d=>d[0])];
+  const list=BADGES.filter(b=>badgeFilter==="all"||b.diff[0]===badgeFilter);
+  const el=document.getElementById("badgesBody");
+  el.innerHTML=`<div class="badge-summary"><b>${done} / ${BADGES.length} earned</b><span class="mini-bar"><span class="mini-bar-fill" style="width:${Math.round(done/BADGES.length*100)}%;background:linear-gradient(120deg,var(--banana),#ff9d3d)"></span></span></div>
+  <div class="badge-filters">${chips.map(c=>`<button type="button" class="badge-chip${c===badgeFilter?" on":""}" data-f="${c}">${c==="all"?"All":c}</button>`).join("")}</div>
+  <div class="badge-grid">${list.map((b,i)=>{const e=badgesEarned.has(b.id),pr=e?null:badgeProgress(b);
+    return `<div class="badge-card${e?" earned":""}" style="animation-delay:${Math.min(i,24)*25}ms">${e?'<span class="badge-check">✅</span>':""}
+      <div class="badge-top"><div class="badge-icon">${b.icon}</div><div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div></div>
+      <span class="badge-diff" style="--dc:${b.diff[1]}">${b.diff[0]}</span>
+      ${pr?`<div class="badge-prog"><span>${Math.min(pr[0],pr[1])}/${pr[1]}</span><span class="mini-bar"><span class="mini-bar-fill" style="width:${Math.min(100,Math.round(pr[0]/pr[1]*100))}%;background:${b.diff[1]}"></span></span></div>`:""}</div>`;}).join("")}</div>`;
+}
+document.getElementById("badgesBody").addEventListener("click",e=>{const c=e.target.closest(".badge-chip");if(!c)return;badgeFilter=c.dataset.f;renderBadges();});
+document.querySelector('.tab-btn[data-view="badges"]').addEventListener("click",renderBadges);
+{const _pi=persistInventory;persistInventory=function(){_pi();checkBadges(true);};}
+checkBadges(false);
 }
 /* ===== CONTROLLER SUPPORT (Xbox / PlayStation / Switch / generic) + EXTRA JUICE ===== */
 (function(){
