@@ -2424,6 +2424,17 @@ const CHARACTERS = [
   { id:"mountain-dew-wren",  name:"Mountain Dew Wren",  rarity:"uncommon", packId:"wren-pack", image:"MountainDewWren.jpg",  num:50 },
   { id:"sad-wren-2", name:"Sad Wren 2", rarity:"uncommon", packId:"wren-pack", image:"SadWren2.jpg", num:51 },
   { id:"jedi-wren", name:"Jedi Wren", rarity:"epic", packId:"wren-pack", image:"JediWren.jpg", num:52 },
+  { id:"tactical-new-zealander-wren", name:"Tactical New Zealander Wren", rarity:"common", packId:"wren-pack", image:"TacticalNewZealanderWren.jpg", num:53 },
+  { id:"smiley-wren", name:"Smiley Wren", rarity:"rare", packId:"wren-pack", image:"SmileyWren.jpg", num:54 },
+  { id:"titanic-wren", name:"Titanic Wren", rarity:"legendary", packId:"wren-pack", image:"TitanicWren.jpg", num:55 },
+  { id:"dr-strange-wren", name:"Dr. Strange Wren", rarity:"legendary", packId:"wren-pack", image:"Dr.StrangeWren.jpg", num:56 },
+  { id:"down-syndrome-wren", name:"Down Syndrome Wren", rarity:"rare", packId:"wren-pack", image:"DownSyndromeWren.jpg", num:57 },
+  { id:"tattoo-artist-wren", name:"Tattoo Artist Wren", rarity:"uncommon", packId:"wren-pack", image:"TattooArtistWren.jpg", num:58 },
+  { id:"maid-wren", name:"Maid Wren", rarity:"rare", packId:"wren-pack", image:"MaidWren.jpg", num:59 },
+  { id:"belly-button-eyes-wren", name:"Belly Button Eyes Wren", rarity:"uncommon", packId:"wren-pack", image:"BellyButtonEyesWren.jpg", num:60 },
+  { id:"moustache-wren", name:"Moustache Wren", rarity:"common", packId:"wren-pack", image:"MoustacheWren.jpg", num:61 },
+  { id:"purple-shirt-wren", name:"Purple Shirt Wren", rarity:"common", packId:"wren-pack", image:"PurpleShirtWren.jpg", num:62 },
+  { id:"painter-wren", name:"Painter Wren", rarity:"uncommon", packId:"wren-pack", image:"PainterWren.jpg", num:63 },
 
   { id:"mother",             name:"Mother",             rarity:"common",   packId:"mother-pack", image:"Mother.jpg",         num:1 },
   { id:"bald-mother",        name:"Bald Mother",        rarity:"uncommon", packId:"mother-pack", image:"BaldMother.jpg",     num:2 },
@@ -2837,7 +2848,7 @@ function applyOwnAll(){
 // upgraded automatically, so they pick up everything added since.
 (function migrateOldOwnAll(){
   if(ownAll) return;
-  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","sad-wren-2","jedi-wren","jedi-orin","jedi-iden","jedi-mother","daddy-pig-poppa","thor-poppa","sideways-head-poppa","devil-poppa","polydactyly-poppa","rich-poppa","heterochromia-poppa","mullet-poppa","no-glasses-mother","gap-mother","inverted-mother","ride-on-lawn-mower-poppa","minecraft-poppa","poppa-einstein","poppa-the-picker","blimp-poppa","sock-on-nose-poppa","farmer-poppa","detective-poppa","paknsave-poppa","tui-poppa","omega-hair-poppa","black-poppa","jedi-poppa","speedo-poppa","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
+  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","jedi-orin","sad-wren-2","jedi-wren","tactical-new-zealander-wren","smiley-wren","titanic-wren","dr-strange-wren","down-syndrome-wren","tattoo-artist-wren","maid-wren","belly-button-eyes-wren","moustache-wren","purple-shirt-wren","painter-wren","no-glasses-mother","gap-mother","inverted-mother","jedi-mother","jedi-iden","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","ride-on-lawn-mower-poppa","minecraft-poppa","poppa-einstein","poppa-the-picker","blimp-poppa","sock-on-nose-poppa","farmer-poppa","detective-poppa","paknsave-poppa","tui-poppa","omega-hair-poppa","black-poppa","jedi-poppa","speedo-poppa","daddy-pig-poppa","thor-poppa","sideways-head-poppa","devil-poppa","polydactyly-poppa","rich-poppa","heterochromia-poppa","mullet-poppa"]);
   const legacy = CHARACTERS.filter(c=>!NEWEST.has(c.id));
   if(legacy.length && legacy.every(c=>inventory[c.id] > 0)){
     ownAll = true;
