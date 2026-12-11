@@ -2370,6 +2370,7 @@ const CHARACTERS = [
   { id:"simpson-orin",       name:"Simpson Orin",       rarity:"epic",     packId:"orin-pack", image:"SimpsonOrin.jpg",      num:43 },
   { id:"vet-orin",           name:"Vet Orin",           rarity:"uncommon", packId:"orin-pack", image:"VetOrin.jpg",          num:44 },
   { id:"ear-orin",           name:"Ear Orin",           rarity:"rare",     packId:"orin-pack", image:"EarOrin.jpg",          num:45 },
+  { id:"jedi-orin", name:"Jedi Orin", rarity:"epic", packId:"orin-pack", image:"JediOrin.jpg", num:46 },
 
   { id:"wren",               name:"Wren",               rarity:"common",   packId:"wren-pack", image:"Wren.jpg",             num:1 },
   { id:"bald-wren",          name:"Bald Wren",          rarity:"uncommon", packId:"wren-pack", image:"BaldWren.jpg",         num:2 },
@@ -2421,6 +2422,8 @@ const CHARACTERS = [
   { id:"knull-wren",         name:"Knull Wren",         rarity:"mythic",   packId:"wren-pack", image:"KnullWren.jpg",        num:48 },
   { id:"walmart-wren",       name:"Walmart Wren",       rarity:"common",   packId:"wren-pack", image:"WalmartWren.jpg",      num:49 },
   { id:"mountain-dew-wren",  name:"Mountain Dew Wren",  rarity:"uncommon", packId:"wren-pack", image:"MountainDewWren.jpg",  num:50 },
+  { id:"sad-wren-2", name:"Sad Wren 2", rarity:"uncommon", packId:"wren-pack", image:"SadWren2.jpg", num:51 },
+  { id:"jedi-wren", name:"Jedi Wren", rarity:"epic", packId:"wren-pack", image:"JediWren.jpg", num:52 },
 
   { id:"mother",             name:"Mother",             rarity:"common",   packId:"mother-pack", image:"Mother.jpg",         num:1 },
   { id:"bald-mother",        name:"Bald Mother",        rarity:"uncommon", packId:"mother-pack", image:"BaldMother.jpg",     num:2 },
@@ -2465,6 +2468,7 @@ const CHARACTERS = [
   { id:"no-glasses-mother", name:"No Glasses Mother", rarity:"common", packId:"mother-pack", image:"NoGlassesMother.jpg", num:41 },
   { id:"gap-mother", name:"Gap Mother", rarity:"common", packId:"mother-pack", image:"GapMother.jpg", num:42 },
   { id:"inverted-mother", name:"Inverted Mother", rarity:"epic", packId:"mother-pack", image:"InvertedMother.jpg", num:43 },
+  { id:"jedi-mother", name:"Jedi Mother", rarity:"epic", packId:"mother-pack", image:"JediMother.jpg", num:44 },
 
   { id:"iden",               name:"Iden",               rarity:"common",   packId:"iden-pack", image:"Iden.jpg",           num:1 },
   { id:"bald-iden",          name:"Bald Iden",          rarity:"uncommon", packId:"iden-pack", image:"BaldIden.jpg",       num:2 },
@@ -2512,6 +2516,7 @@ const CHARACTERS = [
   { id:"dora-iden",           name:"Dora Iden",           rarity:"epic",     packId:"iden-pack", image:"DoraIden.jpg",          num:44 },
   { id:"sad-iden",            name:"Sad Iden",            rarity:"common",   packId:"iden-pack", image:"SadIden.jpg",           num:45 },
   { id:"arbys-iden",          name:"Arby's Iden",         rarity:"uncommon", packId:"iden-pack", image:"ArbysIden.jpg",         num:46 },
+  { id:"jedi-iden", name:"Jedi Iden", rarity:"epic", packId:"iden-pack", image:"JediIden.jpg", num:47 },
 
   { id:"arva",               name:"Arva",               rarity:"common",   packId:"arva-pack", image:"Arva.jpg",           num:1 },
   { id:"bald-arva",          name:"Bald Arva",          rarity:"uncommon", packId:"arva-pack", image:"BaldArva.jpg",       num:2 },
@@ -2597,6 +2602,14 @@ const CHARACTERS = [
   { id:"black-poppa", name:"Black Poppa", rarity:"rare", packId:"poppa-pack", image:"BlackPoppa.jpg", num:38 },
   { id:"jedi-poppa", name:"Jedi Poppa", rarity:"epic", packId:"poppa-pack", image:"JediPoppa.jpg", num:39 },
   { id:"speedo-poppa", name:"Speedo Poppa", rarity:"legendary", packId:"poppa-pack", image:"SpeedoPoppa.jpg", num:40 },
+  { id:"daddy-pig-poppa", name:"Daddy Pig Poppa", rarity:"legendary", packId:"poppa-pack", image:"DaddyPigPoppa.jpg", num:41 },
+  { id:"thor-poppa", name:"Thor Poppa", rarity:"mythic", packId:"poppa-pack", image:"ThorPoppa.jpg", num:42 },
+  { id:"sideways-head-poppa", name:"Sideways Head Poppa", rarity:"uncommon", packId:"poppa-pack", image:"SidewaysHeadPoppa.jpg", num:43 },
+  { id:"devil-poppa", name:"Devil Poppa", rarity:"epic", packId:"poppa-pack", image:"DevilPoppa.jpg", num:44 },
+  { id:"polydactyly-poppa", name:"Polydactyly Poppa", rarity:"rare", packId:"poppa-pack", image:"PolydactylyPoppa.jpg", num:45 },
+  { id:"rich-poppa", name:"Rich Poppa", rarity:"rare", packId:"poppa-pack", image:"RichPoppa.jpg", num:46 },
+  { id:"heterochromia-poppa", name:"Heterochromia Poppa", rarity:"common", packId:"poppa-pack", image:"HeterochromiaPoppa.jpg", num:47 },
+  { id:"mullet-poppa", name:"Mullet Poppa", rarity:"common", packId:"poppa-pack", image:"MulletPoppa.jpg", num:48 },
 ];
 
 const RARITY_ORDER = Object.keys(RARITIES).sort((a,b)=>RARITIES[a].order-RARITIES[b].order);
@@ -2824,7 +2837,7 @@ function applyOwnAll(){
 // upgraded automatically, so they pick up everything added since.
 (function migrateOldOwnAll(){
   if(ownAll) return;
-  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","no-glasses-mother","gap-mother","inverted-mother","ride-on-lawn-mower-poppa","minecraft-poppa","poppa-einstein","poppa-the-picker","blimp-poppa","sock-on-nose-poppa","farmer-poppa","detective-poppa","paknsave-poppa","tui-poppa","omega-hair-poppa","black-poppa","jedi-poppa","speedo-poppa","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
+  const NEWEST = new Set(["smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","sad-wren-2","jedi-wren","jedi-orin","jedi-iden","jedi-mother","daddy-pig-poppa","thor-poppa","sideways-head-poppa","devil-poppa","polydactyly-poppa","rich-poppa","heterochromia-poppa","mullet-poppa","no-glasses-mother","gap-mother","inverted-mother","ride-on-lawn-mower-poppa","minecraft-poppa","poppa-einstein","poppa-the-picker","blimp-poppa","sock-on-nose-poppa","farmer-poppa","detective-poppa","paknsave-poppa","tui-poppa","omega-hair-poppa","black-poppa","jedi-poppa","speedo-poppa","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa"]);
   const legacy = CHARACTERS.filter(c=>!NEWEST.has(c.id));
   if(legacy.length && legacy.every(c=>inventory[c.id] > 0)){
     ownAll = true;
