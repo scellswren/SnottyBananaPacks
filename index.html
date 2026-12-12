@@ -2396,6 +2396,20 @@ const CHARACTERS = [
   { id:"vet-orin",           name:"Vet Orin",           rarity:"uncommon", packId:"orin-pack", image:"VetOrin.jpg",          num:44 },
   { id:"ear-orin",           name:"Ear Orin",           rarity:"rare",     packId:"orin-pack", image:"EarOrin.jpg",          num:45 },
   { id:"jedi-orin", name:"Jedi Orin", rarity:"epic", packId:"orin-pack", image:"JediOrin.jpg", num:46 },
+  { id:"demogorgon-orin", name:"Demogorgon Orin", rarity:"mythic", packId:"orin-pack", image:"DemogorgonOrin.jpg", num:47 },
+  { id:"flippin-floor-orin", name:"Flippin Floor Orin", rarity:"legendary", packId:"orin-pack", image:"FlippinFloorOrin.jpg", num:48 },
+  { id:"furry-orin", name:"Furry Orin", rarity:"epic", packId:"orin-pack", image:"FurryOrin.jpg", num:49 },
+  { id:"traffic-light-orin", name:"Traffic Light Orin", rarity:"rare", packId:"orin-pack", image:"TrafficLightOrin.jpg", num:50 },
+  { id:"snail-orin", name:"Snail Orin", rarity:"rare", packId:"orin-pack", image:"SnailOrin.jpg", num:51 },
+  { id:"mummy-orin", name:"Mummy Orin", rarity:"rare", packId:"orin-pack", image:"MummyOrin.jpg", num:52 },
+  { id:"swimmer-orin", name:"Swimmer Orin", rarity:"uncommon", packId:"orin-pack", image:"SwimmerOrin.jpg", num:53 },
+  { id:"rbg-chin-orin", name:"RBG Chin Orin", rarity:"uncommon", packId:"orin-pack", image:"RBGChinOrin.jpg", num:54 },
+  { id:"pink-hair-orin", name:"Pink Hair Orin", rarity:"common", packId:"orin-pack", image:"PinkHairOrin.jpg", num:55 },
+  { id:"striped-jumper-orin", name:"Striped Jumper Orin", rarity:"common", packId:"orin-pack", image:"StripedJumperOrin.jpg", num:56 },
+  { id:"colour-swap-cloths-orin", name:"Colour Swap Cloths Orin", rarity:"common", packId:"orin-pack", image:"ColourSwapClothsOrin.jpg", num:57 },
+  { id:"gardner-orin", name:"Gardner Orin", rarity:"common", packId:"orin-pack", image:"GardnerOrin.jpg", num:58 },
+  { id:"big-nose-orin", name:"Big Nose Orin", rarity:"common", packId:"orin-pack", image:"BigNoseOrin.jpg", num:59 },
+  { id:"onesie-orin", name:"Onesie Orin", rarity:"uncommon", packId:"orin-pack", image:"OnesieOrin.jpg", num:60 },
 
   { id:"wren",               name:"Wren",               rarity:"common",   packId:"wren-pack", image:"Wren.jpg",             num:1 },
   { id:"bald-wren",          name:"Bald Wren",          rarity:"uncommon", packId:"wren-pack", image:"BaldWren.jpg",         num:2 },
@@ -2889,7 +2903,7 @@ function applyOwnAll(){
 // upgraded automatically, so they pick up everything added since.
 (function migrateOldOwnAll(){
   if(ownAll) return;
-  const NEWEST = new Set(["melting-iden","samurai-iden","pirate-iden","newspaper-iden","chocolate-iden","ginger-iden","upside-down-iden","pale-iden","stressed-iden","tactor-iden","ksi-iden","optical-illusion-iden","robber-iden","red-lipped-batfish-whisperer-iden","cylinder-iden","pyramid-iden","smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","jedi-orin","sad-wren-2","jedi-wren","tactical-new-zealander-wren","smiley-wren","titanic-wren","dr-strange-wren","down-syndrome-wren","tattoo-artist-wren","maid-wren","belly-button-eyes-wren","moustache-wren","purple-shirt-wren","painter-wren","no-glasses-mother","gap-mother","inverted-mother","jedi-mother","jedi-iden","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","ride-on-lawn-mower-poppa","minecraft-poppa","poppa-einstein","poppa-the-picker","blimp-poppa","sock-on-nose-poppa","farmer-poppa","detective-poppa","paknsave-poppa","tui-poppa","omega-hair-poppa","black-poppa","jedi-poppa","speedo-poppa","daddy-pig-poppa","thor-poppa","sideways-head-poppa","devil-poppa","polydactyly-poppa","rich-poppa","heterochromia-poppa","mullet-poppa"]);
+  const NEWEST = new Set(["demogorgon-orin","flippin-floor-orin","furry-orin","traffic-light-orin","snail-orin","mummy-orin","swimmer-orin","rbg-chin-orin","pink-hair-orin","striped-jumper-orin","colour-swap-cloths-orin","gardner-orin","big-nose-orin","onesie-orin","melting-iden","samurai-iden","pirate-iden","newspaper-iden","chocolate-iden","ginger-iden","upside-down-iden","pale-iden","stressed-iden","tactor-iden","ksi-iden","optical-illusion-iden","robber-iden","red-lipped-batfish-whisperer-iden","cylinder-iden","pyramid-iden","smooth-arva","fly-arva","black-jumper-arva","glasses-arva","arbys-iden","jedi-orin","sad-wren-2","jedi-wren","tactical-new-zealander-wren","smiley-wren","titanic-wren","dr-strange-wren","down-syndrome-wren","tattoo-artist-wren","maid-wren","belly-button-eyes-wren","moustache-wren","purple-shirt-wren","painter-wren","no-glasses-mother","gap-mother","inverted-mother","jedi-mother","jedi-iden","poppa","top-hat-poppa","bald-poppa","noseless-poppa","cool-poppa","small-forehead-poppa","e-girl-poppa","grand-canyon-poppa","butcher-poppa","soldier-poppa","green-hoodie-poppa","lightning-hair-poppa","teacher-poppa","water-poppa","sailor-poppa","freezing-poppa","potato-sack-poppa","beer-poppa","happy-poppa","scared-poppa","poppa-the-digger","playdough-poppa","bathtub-poppa","easter-bunny-poppa","korean-poppa","young-poppa","ride-on-lawn-mower-poppa","minecraft-poppa","poppa-einstein","poppa-the-picker","blimp-poppa","sock-on-nose-poppa","farmer-poppa","detective-poppa","paknsave-poppa","tui-poppa","omega-hair-poppa","black-poppa","jedi-poppa","speedo-poppa","daddy-pig-poppa","thor-poppa","sideways-head-poppa","devil-poppa","polydactyly-poppa","rich-poppa","heterochromia-poppa","mullet-poppa"]);
   const legacy = CHARACTERS.filter(c=>!NEWEST.has(c.id));
   if(legacy.length && legacy.every(c=>inventory[c.id] > 0)){
     ownAll = true;
